@@ -103,7 +103,9 @@ void main() {
       final app = testApp();
       final (slot, session) = await app.dailyGame();
       for (var i = 0; i < 81; i++) {
-        if (session.value(i) == 0) session.enterValue(i, session.puzzle.solution[i]);
+        if (session.value(i) == 0) {
+          session.enterValue(i, session.puzzle.solution[i]);
+        }
       }
       expect(session.status, GameStatus.completed);
       await app.recordCompleted(slot, session);

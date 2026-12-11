@@ -112,7 +112,9 @@ class _BoardPainter extends CustomPainter {
       if (!v.hidden && v.hintCells.contains(i)) bg = c.hint;
       if (!v.hidden && v.conflicts.contains(i)) bg = c.conflict;
       if (i == sel) bg = c.selected;
-      if (!v.hidden && i == v.hintTarget) bg = Color.alphaBlend(c.hint, c.selected);
+      if (!v.hidden && i == v.hintTarget) {
+        bg = Color.alphaBlend(c.hint, c.selected);
+      }
       if (bg != null) {
         fill.color = bg;
         canvas.drawRect(Rect.fromLTWH((i % 9) * cs, (i ~/ 9) * cs, cs, cs), fill);

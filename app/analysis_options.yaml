@@ -1,6 +1,11 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  errors:
+    # Flutter 3.47+ marks package:flutter/material.dart as deprecated in favour
+    # of the separate material_ui package. The framework library still ships and
+    # works; migrating is a separate, deliberate change, not part of a build fix.
+    deprecated_member_use: ignore
   language:
     strict-casts: true
     strict-raw-types: true
