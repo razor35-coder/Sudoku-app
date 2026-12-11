@@ -1,0 +1,154 @@
+name: sudoku_core
+
+# Reproducible gate for the pure-Dart engine. Every step must pass; there is no
+# continue-on-error anywhere. The Dart SDK is pinned to one exact version:
+# Dart 3.14.2, the Dart shipped with Flutter 3.50.2 (stable hotfix).
+# Dependency resolution must come from the committed pubspec.lock.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 2 * * *"   # nightly deep validation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DART_SDK_VERSION: "3.14.2"
+  PYTHON_VERSION: "3.12"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  dart:
+    name: Dart (pinned) — pub get, format, analyze, test, bench smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/sudoku_core
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: true
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ env.DART_SDK_VERSION }}
+      - name: Dart version (must equal the pin)
+        run: |
+          set -euo pipefail
+          dart --version 2>&1 | tee /tmp/dart_version.txt
+          grep -q "Dart SDK version: ${DART_SDK_VERSION} " /tmp/dart_version.txt
+      - name: dart pub get (lockfile enforced)
+        run: |
+          set -euo pipefail
+          if [ ! -f pubspec.lock ]; then
+            echo "::error::pubspec.lock is not committed. Run 'dart pub get' with Dart ${DART_SDK_VERSION} and commit packages/sudoku_core/pubspec.lock."
+            exit 1
+          fi
+          dart pub get --enforce-lockfile
+      - name: dart format (check only)
+        run: dart format --output=none --set-exit-if-changed .
+      - name: dart analyze
+        run: dart analyze --fatal-infos --fatal-warnings
+      - name: dart test (unit, property, golden-vector regression, hints, session)
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports
+          dart test --reporter expanded --file-reporter json:build/reports/tests.json
+      - name: Benchmark smoke test (fails on failed/timed-out generation or p95 > 5 s)
+        run: |
+          set -euo pipefail
+          dart run tool/generate_packs.dart --bench 5 --max-p95-ms 5000 | tee build/reports/bench.json
+      - name: Pack generation smoke test (re-validates every puzzle)
+        run: dart run tool/generate_packs.dart --count 5 --out build/packs
+      - name: Working tree unchanged after the run
+        run: git diff --exit-code
+      - name: Preserve test results, bench output and lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dart-reports
+          path: |
+            packages/sudoku_core/build/reports/
+            packages/sudoku_core/pubspec.lock
+
+  oracle:
+    name: Python oracle — parity vectors and validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: qa_reference
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Regression guard (REG-001) and oracle self-checks
+        run: python3 -c "from sudoku_ref import test_attempt_streams_injective as t; assert t()"
+      - name: Time-budget overrun measurement (oracle)
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          python3 qa_budget.py
+          python3 -c "import json,sys; r=json.load(open('reports/budget_report.json')); sys.exit(0 if r['overrun_ms_max_all'] < 50 else 1)"
+      - name: Golden vectors are in sync with the committed Dart fixtures
+        run: |
+          set -euo pipefail
+          python3 golden.py
+          python3 emit_dart_fixtures.py
+          git diff --exit-code -- golden_vectors.json ../packages/sudoku_core/test/fixtures.g.dart
+      - name: Independent validation (30 puzzles per level)
+        run: |
+          set -euo pipefail
+          python3 qa_validate.py 30
+          python3 -c "import json,sys; r=json.load(open('qa_report.json')); sys.exit(0 if r['verdict']=='PASS' else 1)"
+      - name: Preserve validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracle-validation
+          path: |
+            qa_reference/qa_report.json
+            qa_reference/reports/budget_report.json
+
+  nightly-scale:
+    name: Nightly scale validation (5 % of plan) + fixture reproducibility
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: qa_reference
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Scale validation
+        run: |
+          set -euo pipefail
+          python3 qa_scale.py --scale 0.05 --workers 2
+          python3 -c "import json,sys; r=json.load(open('reports/scale_report.json')); print(r['verdict'], r['failures'], r['duplicate_puzzles']); sys.exit(0 if r['verdict']=='PASS' else 1)"
+      - name: Technique fixtures are reproducible
+        run: |
+          set -euo pipefail
+          python3 fixtures.py
+          python3 emit_dart_fixtures.py
+          git diff --exit-code -- technique_fixtures.json ../packages/sudoku_core/test/fixtures.g.dart
+      - name: Preserve reports and failing seeds
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scale-report
+          path: qa_reference/reports/

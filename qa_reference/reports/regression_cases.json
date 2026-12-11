@@ -1,0 +1,11 @@
+[
+ {
+  "id": "REG-001",
+  "found_by": "qa_scale.py full run, 2026-12-11 (pre-fix engine)",
+  "symptom": "duplicate_puzzles = 1: easy k=11582 and k=13714 produced the same puzzle (id cb6e5a407f5eb936)",
+  "root_cause": "derive_seed(seed, attempt) mixed seed + attempt*0x9E3779B9 linearly; two puzzle seeds differing by exactly 0x9E3779B9 share the attempt stream shifted by one attempt",
+  "seeds": {"level": "easy", "k": [11582, 13714], "seed_formula": "derive_seed(0x5EED0000 + 1, k) with the pre-fix derive_seed"},
+  "fix": "attempt RNG = xoshiro128** whose state words are bijective mixes of seed and attempt separately (injective in (seed, attempt)); derive_seed made non-linear",
+  "regression_tests": ["test_attempt_streams_injective (qa_reference)", "rng: shifted attempt streams never coincide (Dart engine_test)", "qa_scale: duplicate puzzles now fail the verdict"]
+ }
+]

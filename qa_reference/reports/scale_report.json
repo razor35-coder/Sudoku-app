@@ -1,0 +1,832 @@
+{
+ "engine_version": 3,
+ "generated_utc": "2026-12-11T17:55:56Z",
+ "implementation": "Python oracle (CPython 3.13.18)",
+ "seed_formula": "derive_seed(0x5EED0000 + level_index, k)",
+ "time_limit_s": 30.0,
+ "total_attempts": 184758,
+ "total_puzzles": 55300,
+ "rejected_attempts": 129458,
+ "independent_solver": {
+  "checked": 55300,
+  "not_unique": 0
+ },
+ "failures": 0,
+ "id_collisions": {},
+ "duplicate_puzzles": 0,
+ "hint_audit": {
+  "puzzles_played": 1385,
+  "hints_by_kind": {
+   "fullHouse": 28485,
+   "nakedSingle": 26427,
+   "hiddenSingle": 9983,
+   "incorrectNotes": 3669,
+   "incorrectEntry": 3559,
+   "lockedPointing": 205,
+   "lockedClaiming": 16,
+   "skyscraper": 12,
+   "nakedPair": 11,
+   "hiddenPair": 4,
+   "nakedTriple": 1,
+   "hiddenTriple": 1
+  }
+ },
+ "control_group_unconstrained": {
+  "n": 3000,
+  "distribution": {
+   "tier0": 1995,
+   "tier3": 277,
+   "backtracking": 413,
+   "tier1": 306,
+   "tier2": 9
+  },
+  "pct_backtracking": 13.77
+ },
+ "max_rss_mb_per_worker": 20.8,
+ "wall_time_s": 2074,
+ "control_group_s": 52,
+ "levels": {
+  "beginner": {
+   "dist": {
+    "logical_steps": {
+     "mean": 38.4,
+     "p10": 36,
+     "p50": 38,
+     "p90": 41,
+     "min": 35,
+     "max": 41
+    },
+    "score": {
+     "mean": 153.6,
+     "p10": 144,
+     "p50": 152,
+     "p90": 164,
+     "min": 140,
+     "max": 164
+    },
+    "empty_cells": {
+     "mean": 38.4,
+     "p10": 36,
+     "p50": 38,
+     "p90": 41,
+     "min": 35,
+     "max": 41
+    },
+    "hidden_singles": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "tier1_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "tier2_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "tier3_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "logical_solve_ms": {
+     "mean": 0.57,
+     "p10": 0.47,
+     "p50": 0.54,
+     "p90": 0.69,
+     "min": 0.36,
+     "max": 10.27
+    },
+    "exact_solve_ms": {
+     "mean": 0.118,
+     "p10": 0.09,
+     "p50": 0.109,
+     "p90": 0.15,
+     "min": 0.068,
+     "max": 4.146
+    },
+    "generation_ms": {
+     "mean": 8.1,
+     "p10": 6.4,
+     "p50": 7.7,
+     "p90": 10.0,
+     "min": 5.1,
+     "max": 38.7
+    }
+   },
+   "rejected_attempts": 221,
+   "puzzles": 16700,
+   "attempts": 16921,
+   "attempts_mean": 1.01,
+   "attempts_max": 3,
+   "empty_cells_mean": 38.39,
+   "empty_cells_min": 35,
+   "empty_cells_max": 41,
+   "logical_steps_mean": 38.39,
+   "score_mean": 153.6,
+   "score_min": 140,
+   "score_max": 164,
+   "tier3_steps_mean": 0,
+   "pct_requiring_backtracking": 0.0,
+   "gen_ms_mean": 8.1,
+   "gen_ms_p95": 11.6,
+   "gen_ms_max": 38.7,
+   "logical_solve_ms_mean": 0.57,
+   "exact_solve_ms_mean": 0.118,
+   "hardest_technique_pct": {
+    "nakedSingle": 77.92,
+    "fullHouse": 22.08
+   },
+   "technique_use_pct_of_puzzles": {
+    "nakedSingle": 100.0,
+    "fullHouse": 100.0
+   },
+   "technique_steps_per_puzzle": {
+    "nakedSingle": 17.67,
+    "fullHouse": 20.719
+   }
+  },
+  "easy": {
+   "dist": {
+    "logical_steps": {
+     "mean": 47.2,
+     "p10": 44,
+     "p50": 48,
+     "p90": 49,
+     "min": 42,
+     "max": 49
+    },
+    "score": {
+     "mean": 236.8,
+     "p10": 200,
+     "p50": 234,
+     "p90": 282,
+     "min": 178,
+     "max": 298
+    },
+    "empty_cells": {
+     "mean": 47.2,
+     "p10": 44,
+     "p50": 48,
+     "p90": 49,
+     "min": 42,
+     "max": 49
+    },
+    "hidden_singles": {
+     "mean": 4.8,
+     "p10": 1,
+     "p50": 4,
+     "p90": 9,
+     "min": 1,
+     "max": 13
+    },
+    "tier1_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "tier2_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "tier3_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "logical_solve_ms": {
+     "mean": 0.84,
+     "p10": 0.69,
+     "p50": 0.8,
+     "p90": 1.01,
+     "min": 0.56,
+     "max": 6.35
+    },
+    "exact_solve_ms": {
+     "mean": 0.255,
+     "p10": 0.172,
+     "p50": 0.225,
+     "p90": 0.358,
+     "min": 0.117,
+     "max": 4.626
+    },
+    "generation_ms": {
+     "mean": 53.1,
+     "p10": 12.3,
+     "p50": 38.6,
+     "p90": 112.0,
+     "min": 8.5,
+     "max": 579.3
+    }
+   },
+   "rejected_attempts": 59797,
+   "puzzles": 16700,
+   "attempts": 76497,
+   "attempts_mean": 4.58,
+   "attempts_max": 52,
+   "empty_cells_mean": 47.18,
+   "empty_cells_min": 42,
+   "empty_cells_max": 49,
+   "logical_steps_mean": 47.18,
+   "score_mean": 236.8,
+   "score_min": 178,
+   "score_max": 298,
+   "tier3_steps_mean": 0,
+   "pct_requiring_backtracking": 0.0,
+   "gen_ms_mean": 53.1,
+   "gen_ms_p95": 144.2,
+   "gen_ms_max": 579.3,
+   "logical_solve_ms_mean": 0.84,
+   "exact_solve_ms_mean": 0.255,
+   "hardest_technique_pct": {
+    "hiddenSingle": 100.0
+   },
+   "technique_use_pct_of_puzzles": {
+    "nakedSingle": 100.0,
+    "fullHouse": 100.0,
+    "hiddenSingle": 100.0
+   },
+   "technique_steps_per_puzzle": {
+    "nakedSingle": 21.724,
+    "fullHouse": 20.645,
+    "hiddenSingle": 4.806
+   }
+  },
+  "medium": {
+   "dist": {
+    "logical_steps": {
+     "mean": 53.5,
+     "p10": 51,
+     "p50": 53,
+     "p90": 55,
+     "min": 50,
+     "max": 59
+    },
+    "score": {
+     "mean": 357.8,
+     "p10": 310,
+     "p50": 352,
+     "p90": 418,
+     "min": 300,
+     "max": 554
+    },
+    "empty_cells": {
+     "mean": 53.5,
+     "p10": 51,
+     "p50": 53,
+     "p90": 55,
+     "min": 50,
+     "max": 59
+    },
+    "hidden_singles": {
+     "mean": 14.4,
+     "p10": 10,
+     "p50": 14,
+     "p90": 20,
+     "min": 7,
+     "max": 33
+    },
+    "tier1_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "tier2_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "tier3_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "logical_solve_ms": {
+     "mean": 1.3,
+     "p10": 1.04,
+     "p50": 1.24,
+     "p90": 1.59,
+     "min": 0.84,
+     "max": 6.5
+    },
+    "exact_solve_ms": {
+     "mean": 0.789,
+     "p10": 0.249,
+     "p50": 0.489,
+     "p90": 1.526,
+     "min": 0.141,
+     "max": 29.246
+    },
+    "generation_ms": {
+     "mean": 48.4,
+     "p10": 22.3,
+     "p50": 39.1,
+     "p90": 88.7,
+     "min": 15.9,
+     "max": 320.7
+    }
+   },
+   "rejected_attempts": 13133,
+   "puzzles": 16700,
+   "attempts": 29833,
+   "attempts_mean": 1.79,
+   "attempts_max": 15,
+   "empty_cells_mean": 53.52,
+   "empty_cells_min": 50,
+   "empty_cells_max": 59,
+   "logical_steps_mean": 53.52,
+   "score_mean": 357.8,
+   "score_min": 300,
+   "score_max": 554,
+   "tier3_steps_mean": 0,
+   "pct_requiring_backtracking": 0.0,
+   "gen_ms_mean": 48.4,
+   "gen_ms_p95": 109.7,
+   "gen_ms_max": 320.7,
+   "logical_solve_ms_mean": 1.3,
+   "exact_solve_ms_mean": 0.789,
+   "hardest_technique_pct": {
+    "hiddenSingle": 100.0
+   },
+   "technique_use_pct_of_puzzles": {
+    "nakedSingle": 100.0,
+    "fullHouse": 100.0,
+    "hiddenSingle": 100.0
+   },
+   "technique_steps_per_puzzle": {
+    "nakedSingle": 18.778,
+    "fullHouse": 20.372,
+    "hiddenSingle": 14.371
+   }
+  },
+  "hard": {
+   "dist": {
+    "logical_steps": {
+     "mean": 56.7,
+     "p10": 54,
+     "p50": 56,
+     "p90": 61,
+     "min": 48,
+     "max": 69
+    },
+    "score": {
+     "mean": 505.7,
+     "p10": 372,
+     "p50": 484,
+     "p90": 662,
+     "min": 264,
+     "max": 1092
+    },
+    "empty_cells": {
+     "mean": 53.6,
+     "p10": 51,
+     "p50": 53,
+     "p90": 55,
+     "min": 47,
+     "max": 58
+    },
+    "hidden_singles": {
+     "mean": 13.0,
+     "p10": 7,
+     "p50": 13,
+     "p90": 19,
+     "min": 1,
+     "max": 31
+    },
+    "tier1_steps": {
+     "mean": 3.03,
+     "p10": 1,
+     "p50": 3,
+     "p90": 6,
+     "min": 0,
+     "max": 14
+    },
+    "tier2_steps": {
+     "mean": 0.05,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 2
+    },
+    "tier3_steps": {
+     "mean": 0,
+     "p10": 0,
+     "p50": 0,
+     "p90": 0,
+     "min": 0,
+     "max": 0
+    },
+    "logical_solve_ms": {
+     "mean": 2.06,
+     "p10": 1.36,
+     "p50": 1.86,
+     "p90": 2.97,
+     "min": 0.88,
+     "max": 11.28
+    },
+    "exact_solve_ms": {
+     "mean": 1.015,
+     "p10": 0.268,
+     "p50": 0.61,
+     "p90": 2.06,
+     "min": 0.173,
+     "max": 16.349
+    },
+    "generation_ms": {
+     "mean": 202.9,
+     "p10": 36.2,
+     "p50": 148.2,
+     "p90": 442.3,
+     "min": 19.0,
+     "max": 1780.4
+    }
+   },
+   "rejected_attempts": 16432,
+   "puzzles": 2700,
+   "attempts": 19132,
+   "attempts_mean": 7.09,
+   "attempts_max": 64,
+   "empty_cells_mean": 53.61,
+   "empty_cells_min": 47,
+   "empty_cells_max": 58,
+   "logical_steps_mean": 56.69,
+   "score_mean": 505.7,
+   "score_min": 264,
+   "score_max": 1092,
+   "tier3_steps_mean": 0,
+   "pct_requiring_backtracking": 0.0,
+   "gen_ms_mean": 202.9,
+   "gen_ms_p95": 580.8,
+   "gen_ms_max": 1780.4,
+   "logical_solve_ms_mean": 2.06,
+   "exact_solve_ms_mean": 1.015,
+   "hardest_technique_pct": {
+    "lockedPointing": 64.89,
+    "nakedPair": 21.3,
+    "hiddenPair": 6.93,
+    "xWing": 2.59,
+    "lockedClaiming": 2.48,
+    "nakedTriple": 1.48,
+    "hiddenTriple": 0.3,
+    "nakedQuad": 0.04
+   },
+   "technique_use_pct_of_puzzles": {
+    "nakedSingle": 100.0,
+    "fullHouse": 100.0,
+    "hiddenSingle": 100.0,
+    "lockedPointing": 93.44,
+    "lockedClaiming": 27.48,
+    "nakedPair": 26.0,
+    "hiddenPair": 8.04,
+    "nakedTriple": 1.78,
+    "xWing": 2.59,
+    "hiddenTriple": 0.33,
+    "nakedQuad": 0.04
+   },
+   "technique_steps_per_puzzle": {
+    "nakedSingle": 20.317,
+    "fullHouse": 20.274,
+    "hiddenSingle": 13.018,
+    "lockedPointing": 2.222,
+    "lockedClaiming": 0.39,
+    "nakedPair": 0.324,
+    "hiddenPair": 0.093,
+    "nakedTriple": 0.019,
+    "xWing": 0.027,
+    "hiddenTriple": 0.003,
+    "nakedQuad": 0.0
+   }
+  },
+  "expert": {
+   "dist": {
+    "logical_steps": {
+     "mean": 57.1,
+     "p10": 54,
+     "p50": 57,
+     "p90": 61,
+     "min": 48,
+     "max": 67
+    },
+    "score": {
+     "mean": 657.0,
+     "p10": 492,
+     "p50": 642,
+     "p90": 850,
+     "min": 364,
+     "max": 998
+    },
+    "empty_cells": {
+     "mean": 53.3,
+     "p10": 51,
+     "p50": 53,
+     "p90": 55,
+     "min": 47,
+     "max": 57
+    },
+    "hidden_singles": {
+     "mean": 14.2,
+     "p10": 8,
+     "p50": 14,
+     "p90": 21,
+     "min": 0,
+     "max": 32
+    },
+    "tier1_steps": {
+     "mean": 2.63,
+     "p10": 0,
+     "p50": 2,
+     "p90": 6,
+     "min": 0,
+     "max": 10
+    },
+    "tier2_steps": {
+     "mean": 0.22,
+     "p10": 0,
+     "p50": 0,
+     "p90": 1,
+     "min": 0,
+     "max": 4
+    },
+    "tier3_steps": {
+     "mean": 1,
+     "p10": 1,
+     "p50": 1,
+     "p90": 1,
+     "min": 1,
+     "max": 1
+    },
+    "logical_solve_ms": {
+     "mean": 3.36,
+     "p10": 2.13,
+     "p50": 3.14,
+     "p90": 4.86,
+     "min": 1.5,
+     "max": 10.63
+    },
+    "exact_solve_ms": {
+     "mean": 0.914,
+     "p10": 0.252,
+     "p50": 0.515,
+     "p90": 1.916,
+     "min": 0.163,
+     "max": 20.968
+    },
+    "generation_ms": {
+     "mean": 353.5,
+     "p10": 58.6,
+     "p50": 256.5,
+     "p90": 775.3,
+     "min": 20.3,
+     "max": 2710.8
+    }
+   },
+   "rejected_attempts": 14799,
+   "puzzles": 1350,
+   "attempts": 16149,
+   "attempts_mean": 11.96,
+   "attempts_max": 88,
+   "empty_cells_mean": 53.26,
+   "empty_cells_min": 47,
+   "empty_cells_max": 57,
+   "logical_steps_mean": 57.11,
+   "score_mean": 657.0,
+   "score_min": 364,
+   "score_max": 998,
+   "tier3_steps_mean": 1,
+   "pct_requiring_backtracking": 0.0,
+   "gen_ms_mean": 353.5,
+   "gen_ms_p95": 992.2,
+   "gen_ms_max": 2710.8,
+   "logical_solve_ms_mean": 3.36,
+   "exact_solve_ms_mean": 0.914,
+   "hardest_technique_pct": {
+    "skyscraper": 66.22,
+    "xyWing": 27.78,
+    "twoStringKite": 3.85,
+    "xyzWing": 2.07,
+    "swordfish": 0.07
+   },
+   "technique_use_pct_of_puzzles": {
+    "nakedSingle": 100.0,
+    "fullHouse": 100.0,
+    "hiddenSingle": 99.93,
+    "lockedPointing": 67.11,
+    "lockedClaiming": 33.33,
+    "nakedPair": 36.96,
+    "hiddenPair": 17.78,
+    "nakedTriple": 4.22,
+    "xWing": 15.48,
+    "hiddenTriple": 1.26,
+    "nakedQuad": 0.07,
+    "skyscraper": 66.22,
+    "twoStringKite": 3.85,
+    "xyWing": 27.78,
+    "swordfish": 0.07,
+    "xyzWing": 2.07
+   },
+   "technique_steps_per_puzzle": {
+    "nakedSingle": 18.807,
+    "fullHouse": 20.264,
+    "hiddenSingle": 14.189,
+    "lockedPointing": 1.507,
+    "lockedClaiming": 0.441,
+    "nakedPair": 0.475,
+    "hiddenPair": 0.205,
+    "nakedTriple": 0.044,
+    "xWing": 0.166,
+    "hiddenTriple": 0.013,
+    "nakedQuad": 0.001,
+    "skyscraper": 0.662,
+    "twoStringKite": 0.039,
+    "xyWing": 0.278,
+    "swordfish": 0.001,
+    "xyzWing": 0.021
+   }
+  },
+  "master": {
+   "dist": {
+    "logical_steps": {
+     "mean": 60.5,
+     "p10": 56,
+     "p50": 60,
+     "p90": 66,
+     "min": 51,
+     "max": 76
+    },
+    "score": {
+     "mean": 993.5,
+     "p10": 722,
+     "p50": 962,
+     "p90": 1298,
+     "min": 504,
+     "max": 2212
+    },
+    "empty_cells": {
+     "mean": 53.2,
+     "p10": 51,
+     "p50": 53,
+     "p90": 55,
+     "min": 47,
+     "max": 59
+    },
+    "hidden_singles": {
+     "mean": 14.4,
+     "p10": 8,
+     "p50": 14,
+     "p90": 21,
+     "min": 1,
+     "max": 31
+    },
+    "tier1_steps": {
+     "mean": 4.4,
+     "p10": 1,
+     "p50": 4,
+     "p90": 9,
+     "min": 0,
+     "max": 17
+    },
+    "tier2_steps": {
+     "mean": 0.39,
+     "p10": 0,
+     "p50": 0,
+     "p90": 1,
+     "min": 0,
+     "max": 4
+    },
+    "tier3_steps": {
+     "mean": 2.47,
+     "p10": 2,
+     "p50": 2,
+     "p90": 4,
+     "min": 1,
+     "max": 8
+    },
+    "logical_solve_ms": {
+     "mean": 6.5,
+     "p10": 3.71,
+     "p50": 5.99,
+     "p90": 9.87,
+     "min": 1.93,
+     "max": 23.68
+    },
+    "exact_solve_ms": {
+     "mean": 0.995,
+     "p10": 0.268,
+     "p50": 0.589,
+     "p90": 1.981,
+     "min": 0.177,
+     "max": 28.033
+    },
+    "generation_ms": {
+     "mean": 679.2,
+     "p10": 99.3,
+     "p50": 480.9,
+     "p90": 1514.3,
+     "min": 30.4,
+     "max": 4849.7
+    }
+   },
+   "rejected_attempts": 25076,
+   "puzzles": 1150,
+   "attempts": 26226,
+   "attempts_mean": 22.81,
+   "attempts_max": 167,
+   "empty_cells_mean": 53.23,
+   "empty_cells_min": 47,
+   "empty_cells_max": 59,
+   "logical_steps_mean": 60.5,
+   "score_mean": 993.5,
+   "score_min": 504,
+   "score_max": 2212,
+   "tier3_steps_mean": 2.47,
+   "pct_requiring_backtracking": 0.0,
+   "gen_ms_mean": 679.2,
+   "gen_ms_p95": 1870.5,
+   "gen_ms_max": 4849.7,
+   "logical_solve_ms_mean": 6.5,
+   "exact_solve_ms_mean": 0.995,
+   "hardest_technique_pct": {
+    "xyWing": 56.0,
+    "skyscraper": 25.57,
+    "xyzWing": 8.96,
+    "twoStringKite": 8.09,
+    "swordfish": 1.3,
+    "jellyfish": 0.09
+   },
+   "technique_use_pct_of_puzzles": {
+    "nakedSingle": 100.0,
+    "fullHouse": 100.0,
+    "hiddenSingle": 100.0,
+    "lockedPointing": 84.61,
+    "lockedClaiming": 49.3,
+    "nakedPair": 51.39,
+    "hiddenPair": 29.74,
+    "nakedTriple": 8.09,
+    "xWing": 25.91,
+    "hiddenTriple": 1.22,
+    "nakedQuad": 0.09,
+    "skyscraper": 63.22,
+    "twoStringKite": 40.7,
+    "xyWing": 62.0,
+    "swordfish": 2.52,
+    "xyzWing": 8.96,
+    "jellyfish": 0.09
+   },
+   "technique_steps_per_puzzle": {
+    "nakedSingle": 18.49,
+    "fullHouse": 20.307,
+    "hiddenSingle": 14.434,
+    "lockedPointing": 2.452,
+    "lockedClaiming": 0.76,
+    "nakedPair": 0.815,
+    "hiddenPair": 0.374,
+    "nakedTriple": 0.089,
+    "xWing": 0.291,
+    "hiddenTriple": 0.012,
+    "nakedQuad": 0.001,
+    "skyscraper": 0.973,
+    "twoStringKite": 0.543,
+    "xyWing": 0.831,
+    "swordfish": 0.027,
+    "xyzWing": 0.097,
+    "jellyfish": 0.001
+   }
+  }
+ },
+ "verdict": "PASS"
+}

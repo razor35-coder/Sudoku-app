@@ -1,0 +1,90 @@
+name: app
+
+# Builds and tests the Flutter app with the pinned Flutter release.
+# Android: analyze, tests, release APK (debug-signed until a keystore exists).
+# iOS: release build without code signing (signing needs the Apple account).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # publish the APK to a GitHub Release (direct download link)
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+  APP_NAME: "Sudoku"
+  APP_ID: "com.example.sudoku"
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - name: Generate platform projects and apply identity
+        run: bash tool/setup_platforms.sh
+      - run: flutter pub get
+      - name: Format
+        run: dart format .
+      - name: Analyze
+        run: flutter analyze --fatal-infos --fatal-warnings
+      - name: Tests
+        run: flutter test --reporter expanded
+      - name: Build Android release APK
+        run: flutter build apk --release
+      - name: Verify APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86_64)/libflutter.so'
+          ls -l "$APK"; sha256sum "$APK"
+          echo "### app-release.apk: $(du -h "$APK" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+      - name: Publish APK to GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Sudoku APK build ${{ github.run_number }}
+          files: app/build/app/outputs/flutter-apk/app-release.apk
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - name: Generate platform projects and apply identity
+        run: bash tool/setup_platforms.sh
+      - run: flutter pub get
+      - name: Build iOS (no code signing)
+        run: flutter build ios --release --no-codesign

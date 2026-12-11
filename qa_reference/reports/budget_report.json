@@ -1,0 +1,58 @@
+{
+ "limits_ms": [
+  1,
+  2,
+  5,
+  10,
+  25,
+  50,
+  100
+ ],
+ "per_level_and_limit": 40,
+ "levels": {
+  "beginner": {
+   "timeouts": 134,
+   "finished_in_time": 146,
+   "overrun_ms_mean": 0.051,
+   "overrun_ms_p99": 0.503,
+   "overrun_ms_max": 0.572
+  },
+  "easy": {
+   "timeouts": 205,
+   "finished_in_time": 75,
+   "overrun_ms_mean": 0.066,
+   "overrun_ms_p99": 0.567,
+   "overrun_ms_max": 1.255
+  },
+  "medium": {
+   "timeouts": 206,
+   "finished_in_time": 74,
+   "overrun_ms_mean": 0.066,
+   "overrun_ms_p99": 0.686,
+   "overrun_ms_max": 0.775
+  },
+  "hard": {
+   "timeouts": 265,
+   "finished_in_time": 15,
+   "overrun_ms_mean": 0.117,
+   "overrun_ms_p99": 0.999,
+   "overrun_ms_max": 3.377
+  },
+  "expert": {
+   "timeouts": 266,
+   "finished_in_time": 14,
+   "overrun_ms_mean": 0.099,
+   "overrun_ms_p99": 0.875,
+   "overrun_ms_max": 1.206
+  },
+  "master": {
+   "timeouts": 271,
+   "finished_in_time": 9,
+   "overrun_ms_mean": 0.104,
+   "overrun_ms_p99": 1.02,
+   "overrun_ms_max": 1.213
+  }
+ },
+ "overrun_ms_max_all": 3.377,
+ "implementation": "Python oracle (CPython), solver poll every 256 nodes, grader poll per finder"
+}

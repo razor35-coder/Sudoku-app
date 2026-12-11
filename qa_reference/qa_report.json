@@ -1,0 +1,103 @@
+{
+ "per_level": 10,
+ "levels": {
+  "beginner": {
+   "mean_attempts": 1,
+   "max_attempts": 1,
+   "py_mean_ms": 10,
+   "py_max_ms": 13,
+   "givens_min_median_max": [
+    40,
+    42.5,
+    45
+   ],
+   "score_min_median_max": [
+    144,
+    154.0,
+    164
+   ]
+  },
+  "easy": {
+   "mean_attempts": 7,
+   "max_attempts": 22,
+   "py_mean_ms": 94,
+   "py_max_ms": 295,
+   "givens_min_median_max": [
+    32,
+    34.0,
+    35
+   ],
+   "score_min_median_max": [
+    198,
+    218.0,
+    266
+   ]
+  },
+  "medium": {
+   "mean_attempts": 1.4,
+   "max_attempts": 2,
+   "py_mean_ms": 36,
+   "py_max_ms": 63,
+   "givens_min_median_max": [
+    26,
+    27.5,
+    30
+   ],
+   "score_min_median_max": [
+    302,
+    380.0,
+    472
+   ]
+  },
+  "hard": {
+   "mean_attempts": 12.6,
+   "max_attempts": 28,
+   "py_mean_ms": 332,
+   "py_max_ms": 775,
+   "givens_min_median_max": [
+    24,
+    26.0,
+    28
+   ],
+   "score_min_median_max": [
+    352,
+    509.0,
+    1060
+   ]
+  },
+  "expert": {
+   "mean_attempts": 14,
+   "max_attempts": 35,
+   "py_mean_ms": 370,
+   "py_max_ms": 942,
+   "givens_min_median_max": [
+    24,
+    27.5,
+    30
+   ],
+   "score_min_median_max": [
+    514,
+    649.0,
+    942
+   ]
+  },
+  "master": {
+   "mean_attempts": 30,
+   "max_attempts": 78,
+   "py_mean_ms": 814,
+   "py_max_ms": 2153,
+   "givens_min_median_max": [
+    24,
+    28.0,
+    30
+   ],
+   "score_min_median_max": [
+    632,
+    822.0,
+    1712
+   ]
+  }
+ },
+ "failures": [],
+ "verdict": "PASS"
+}

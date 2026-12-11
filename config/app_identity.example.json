@@ -1,0 +1,8 @@
+{
+  "_comment": "Example only. Copy to app_identity.json once OPEN-01/OPEN-02 are decided. Release CI refuses to build with these example values.",
+  "displayName": "Sudoku (working title)",
+  "androidApplicationId": "com.example.sudoku",
+  "iosBundleId": "com.example.sudoku",
+  "supportEmail": "support@example.com",
+  "privacyPolicyUrl": "https://example.com/privacy"
+}
