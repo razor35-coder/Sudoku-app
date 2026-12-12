@@ -22,7 +22,7 @@ class GameController extends ChangeNotifier {
     _wasFinished = session.isFinished;
     // Opening a game resumes it; time while the app was closed never counts.
     if (session.status == GameStatus.paused) session.resume();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _onTimer());
     elapsed.value = session.elapsed;
   }
 
@@ -161,6 +161,18 @@ class GameController extends ChangeNotifier {
     if (e != elapsed.value) elapsed.value = e;
   }
 
+  int _ticksSinceSave = 0;
+
+  void _onTimer() {
+    _tick();
+    // Periodic checkpoint so the clock survives a process kill (the OS may
+    // kill the app without a lifecycle callback). Cheap: one small JSON write.
+    if (_session.status == GameStatus.playing && ++_ticksSinceSave >= 15) {
+      _ticksSinceSave = 0;
+      unawaited(saveNow());
+    }
+  }
+
   void _changed({bool save = true}) {
     _tick();
     if (!_wasFinished && _session.isFinished) {
@@ -184,6 +196,7 @@ class GameController extends ChangeNotifier {
 
   Future<void> saveNow() async {
     _saveTimer?.cancel();
+    _ticksSinceSave = 0;
     await app.games.save(slot, _session);
   }
 

@@ -46,12 +46,34 @@ class GameSlot {
 class GameRepository {
   GameRepository(this._store);
 
+  /// Legacy single "last game" pointer (read for migration only).
   static const _lastKey = 'game.last';
+
+  /// Slot keys, most recently saved first.
+  static const _recentKey = 'game.recent';
   final KeyValueStore _store;
 
   Future<void> save(GameSlot slot, GameSession s) async {
     await _store.setString(slot.key, jsonEncode(s.toJson()));
-    await _store.setString(_lastKey, slot.key);
+    final recent = _recent()..remove(slot.key);
+    recent.insert(0, slot.key);
+    await _store.setString(_recentKey, jsonEncode(recent));
+  }
+
+  List<String> _recent() {
+    final raw = _store.getString(_recentKey);
+    if (raw != null) {
+      try {
+        final l = jsonDecode(raw);
+        if (l is List<dynamic>) {
+          return [for (final x in l) if (x is String && GameSlot.fromKey(x) != null) x];
+        }
+      } on FormatException {
+        // fall through to the legacy pointer
+      }
+    }
+    final last = _store.getString(_lastKey);
+    return [if (last != null && GameSlot.fromKey(last) != null) last];
   }
 
   GameSession? load(GameSlot slot) {
@@ -69,21 +91,41 @@ class GameRepository {
 
   Future<void> delete(GameSlot slot) => _store.remove(slot.key);
 
-  /// The most recently saved unfinished game, if any.
+  /// The most recently played game that is still unfinished, if any.
+  ///
+  /// Every level and every daily puzzle has its own save, so finishing one
+  /// game never hides another unfinished one.
   (GameSlot, GameSession)? lastUnfinished() {
-    final key = _store.getString(_lastKey);
-    if (key == null) return null;
-    final slot = GameSlot.fromKey(key);
-    if (slot == null) return null;
-    final s = load(slot);
-    if (s == null || s.isFinished) return null;
-    return (slot, s);
+    for (final key in _recent()) {
+      if (!_isUnfinishedRaw(_store.getString(key))) continue;
+      final slot = GameSlot.fromKey(key)!;
+      final s = load(slot);
+      if (s != null && !s.isFinished) return (slot, s);
+    }
+    return null;
+  }
+
+  /// Removes daily saves of past days that are finished (completed or
+  /// failed); they can never be played again and would only grow storage.
+  /// Unfinished past dailies stay playable.
+  Future<void> pruneDailies(String todayKey) async {
+    final recent = _recent();
+    var changed = false;
+    for (final key in _store.keys().toList()) {
+      final slot = GameSlot.fromKey(key);
+      if (slot == null || !slot.isDaily || slot.dailyDay == todayKey) continue;
+      if (_isUnfinishedRaw(_store.getString(key))) continue;
+      await _store.remove(key);
+      changed |= recent.remove(key);
+    }
+    if (changed) await _store.setString(_recentKey, jsonEncode(recent));
   }
 
   /// Cheap check (no full verification): a save exists and is not finished.
   /// Opening the game still goes through the fully verified [load].
-  bool hasUnfinished(GameSlot slot) {
-    final raw = _store.getString(slot.key);
+  bool hasUnfinished(GameSlot slot) => _isUnfinishedRaw(_store.getString(slot.key));
+
+  static bool _isUnfinishedRaw(String? raw) {
     if (raw == null) return false;
     try {
       final status = (jsonDecode(raw) as Map<String, dynamic>)['status'];

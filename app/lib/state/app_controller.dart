@@ -27,6 +27,9 @@ class AppController extends ChangeNotifier {
     this.premium.addListener(notifyListeners);
   }
 
+  /// Housekeeping at startup (removes finished daily saves of past days).
+  Future<void> init() => games.pruneDailies(todayKey);
+
   final GameRepository games;
   final SettingsRepository _settingsRepo;
   final StatsRepository _statsRepo;
@@ -65,10 +68,17 @@ class AppController extends ChangeNotifier {
     return session;
   }
 
-  /// Today's daily game: the saved one (finished or not) or a new one.
+  /// Today's daily game: the saved one or a new one. A failed daily
+  /// (mistake limit) restarts the same puzzle so the player is never stuck
+  /// on a board they cannot play; a completed daily opens read-only.
   Future<(GameSlot, GameSession)> dailyGame() async {
     final slot = GameSlot.daily(todayKey);
     final saved = games.load(slot);
+    if (saved != null && saved.status == GameStatus.failed) {
+      final retry = GameSession(saved.puzzle, settings: saved.settings);
+      await games.save(slot, retry);
+      return (slot, retry);
+    }
     if (saved != null) return (slot, saved);
     return (slot, await newGame(slot));
   }

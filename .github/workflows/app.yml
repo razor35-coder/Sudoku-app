@@ -42,7 +42,7 @@ jobs:
           channel: stable
       - name: Generate platform projects and apply identity
         run: bash tool/setup_platforms.sh
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - name: Format
         run: dart format .
       - name: Analyze

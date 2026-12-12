@@ -76,7 +76,7 @@ class Stats {
   int currentStreak(DateTime today) {
     var day = DateTime(today.year, today.month, today.day);
     if (!dailyDates.contains(dayKey(day))) {
-      day = day.subtract(const Duration(days: 1));
+      day = DateTime(day.year, day.month, day.day - 1); // DST-safe
     }
     var n = 0;
     while (dailyDates.contains(dayKey(day))) {
