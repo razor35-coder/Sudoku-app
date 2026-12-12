@@ -11,6 +11,7 @@ biri eklenirse bu sayfa yeniden hazırlanmalı.
 | `INTERNET` | Billing kütüphanesi | Play satın alma iletişimi |
 | `ACCESS_NETWORK_STATE` | Billing kütüphanesi | Bağlantı durumu |
 | `com.android.vending.BILLING` | Billing kütüphanesi | Uygulama içi satın alma |
+| `<paket>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX (otomatik) | Uygulamanın kendi içine özel imza izni; kullanıcıya sorulmaz |
 
 Konum, kamera, depolama, rehber, bildirim izni yok.
 
