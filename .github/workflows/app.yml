@@ -49,7 +49,7 @@ jobs:
       - name: Tests
         run: flutter test --reporter expanded
       - name: Build Android release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=APP_NAME="$APP_NAME"
       - name: Verify APK
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
@@ -86,4 +86,4 @@ jobs:
         run: bash tool/setup_platforms.sh
       - run: flutter pub get --enforce-lockfile
       - name: Build iOS (no code signing)
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --dart-define=APP_NAME="$APP_NAME"

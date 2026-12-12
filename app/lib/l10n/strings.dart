@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
+import '../app/config.dart';
+
 /// Turkish and English UI strings. Hand-written (no code generation) to keep
 /// the build simple; every user-facing string in the app comes from here.
 class S {
@@ -126,7 +128,7 @@ class S {
   String get showTimer => _t('Zamanlayıcıyı göster', 'Show timer');
 
   // --------------------------------------------------------------- premium
-  String get premiumTitle => _t('Sudoku Premium', 'Sudoku Premium');
+  String get premiumTitle => '${AppConfig.appName} Premium';
   String get premiumSub =>
       _t('Tek seferlik satın alma. Abonelik yok.', 'One-time purchase. No subscription.');
   String get premiumBenefitHints => _t('Sınırsız ipucu', 'Unlimited hints');

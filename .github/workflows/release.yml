@@ -114,7 +114,7 @@ jobs:
         run: |
           BN="${{ github.event.inputs.build_number }}"
           [ -n "$BN" ] || BN=$(( ${{ github.run_number }} + 100 ))
-          flutter build appbundle --release --build-number="$BN"
+          flutter build appbundle --release --build-number="$BN" --dart-define=APP_NAME="$APP_NAME"
           echo "BUILD_NUMBER=$BN" >> "$GITHUB_ENV"
 
       - name: Verify bundle and signature
