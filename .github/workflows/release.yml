@@ -1,0 +1,150 @@
+name: release
+
+# Builds the Google Play upload artifact: a release Android App Bundle (AAB)
+# signed with the UPLOAD key.
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   ANDROID_UPLOAD_KEYSTORE_BASE64  base64 of the upload .jks file
+#   ANDROID_UPLOAD_STORE_PASSWORD   keystore password
+#   ANDROID_UPLOAD_KEY_ALIAS        key alias (e.g. "upload")
+#   ANDROID_UPLOAD_KEY_PASSWORD     key password
+#
+# The keystore and passwords exist only inside the runner for the duration of
+# the job; nothing is echoed or committed.
+#
+# If the secrets are missing, the job still proves the signing pipeline with a
+# throw-away key generated inside the runner. That bundle is verified and then
+# DISCARDED: it is never uploaded, because Play must only ever see the real
+# upload key.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "versionCode override (default: run number + 100)"
+        required: false
+  push:
+    branches: [main]
+    paths:
+      - "app/android/**"
+      - "app/pubspec.*"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+  APP_NAME: "Sudoku"
+  APP_ID: "com.example.sudoku"
+
+jobs:
+  aab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+        shell: bash
+    env:
+      KS_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Signing mode
+        id: mode
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "mode=upload" >> "$GITHUB_OUTPUT"
+            echo "Signing with the UPLOAD key from repository secrets."
+          else
+            echo "mode=smoke" >> "$GITHUB_OUTPUT"
+            echo "::warning::Upload-key secrets are not set. Building with a throw-away key to verify the pipeline; the bundle will NOT be published."
+          fi
+
+      - name: Install upload keystore (from secrets)
+        if: steps.mode.outputs.mode == 'upload'
+        run: |
+          umask 077
+          printf '%s' "$KS_B64" | base64 --decode > android/upload-keystore.jks
+          {
+            printf 'storeFile=upload-keystore.jks\n'
+            printf 'storePassword=%s\n' "$KS_PASS"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$KEY_PASS"
+          } > android/key.properties
+
+      - name: Create throw-away keystore (smoke test only)
+        if: steps.mode.outputs.mode == 'smoke'
+        run: |
+          umask 077
+          P="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore android/upload-keystore.jks -alias smoke \
+            -keyalg RSA -keysize 2048 -validity 1 -storepass "$P" -keypass "$P" \
+            -dname "CN=CI smoke test, O=not for distribution" >/dev/null
+          {
+            printf 'storeFile=upload-keystore.jks\n'
+            printf 'storePassword=%s\n' "$P"
+            printf 'keyAlias=smoke\n'
+            printf 'keyPassword=%s\n' "$P"
+          } > android/key.properties
+
+      - run: flutter pub get --enforce-lockfile
+      - name: Analyze
+        run: flutter analyze --fatal-infos --fatal-warnings
+      - name: Tests
+        run: flutter test
+
+      - name: Build signed App Bundle
+        run: |
+          BN="${{ github.event.inputs.build_number }}"
+          [ -n "$BN" ] || BN=$(( ${{ github.run_number }} + 100 ))
+          flutter build appbundle --release --build-number="$BN"
+          echo "BUILD_NUMBER=$BN" >> "$GITHUB_ENV"
+
+      - name: Verify bundle and signature
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -l "$AAB" | grep -E 'base/lib/(arm64-v8a|armeabi-v7a|x86_64)/libflutter.so'
+          jarsigner -verify "$AAB" | tee /tmp/verify.txt
+          grep -q "jar verified" /tmp/verify.txt
+          CERT="$(keytool -printcert -jarfile "$AAB")"
+          echo "$CERT" | grep -E "Owner:|SHA256:"
+          if echo "$CERT" | grep -q "CN=Android Debug"; then
+            echo "::error::Bundle is signed with the debug key"; exit 1
+          fi
+          {
+            echo "### app-release.aab (${{ steps.mode.outputs.mode }} key)"
+            echo "- versionCode: $BUILD_NUMBER"
+            echo "- size: $(du -h "$AAB" | cut -f1)"
+            echo "- signer: $(echo "$CERT" | grep -m1 'Owner:')"
+            echo "- cert SHA-256: $(echo "$CERT" | grep -m1 'SHA256:' | awk '{print $2}')"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload AAB (upload key only)
+        if: steps.mode.outputs.mode == 'upload'
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-upload-aab-${{ env.BUILD_NUMBER }}
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Remove key material
+        if: always()
+        run: rm -f android/upload-keystore.jks android/key.properties

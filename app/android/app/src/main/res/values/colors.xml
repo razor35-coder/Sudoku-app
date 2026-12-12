@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Icon field (ink); same in light and dark. -->
+    <color name="ic_launcher_background">#FF1B1F27</color>
+    <!-- Splash background = app scaffold background (light theme). -->
+    <color name="splash_background">#FFF6F5F2</color>
+</resources>

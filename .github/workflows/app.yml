@@ -1,7 +1,8 @@
 name: app
 
 # Builds and tests the Flutter app with the pinned Flutter release.
-# Android: analyze, tests, release APK (debug-signed until a keystore exists).
+# Android: analyze, tests, side-loadable test APK (debug key). Play uploads
+# use the signed AAB from release.yml.
 # iOS: release build without code signing (signing needs the Apple account).
 
 on:
@@ -40,8 +41,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-      - name: Generate platform projects and apply identity
-        run: bash tool/setup_platforms.sh
       - run: flutter pub get --enforce-lockfile
       - name: Format
         run: dart format .
@@ -83,8 +82,8 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-      - name: Generate platform projects and apply identity
+      - name: Generate iOS project and apply identity
         run: bash tool/setup_platforms.sh
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - name: Build iOS (no code signing)
         run: flutter build ios --release --no-codesign
