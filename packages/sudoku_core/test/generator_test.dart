@@ -42,8 +42,11 @@ void main() {
           expect(solver.solve(p.givens), p.solution);
           for (var i = 0; i < 81; i++) {
             if (p.givens[i] != 0) expect(p.givens[i], p.solution[i]);
-            expect(p.givens[i] == 0, p.givens[80 - i] == 0,
-                reason: '180° rotational symmetry');
+            expect(
+              p.givens[i] == 0,
+              p.givens[80 - i] == 0,
+              reason: '180° rotational symmetry',
+            );
           }
 
           final g = grade(p.givens, solution: p.solution);
@@ -51,8 +54,10 @@ void main() {
           expect(classify(g, p.givensCount), level);
 
           if (level.maxGivens != 0) {
-            expect(p.givensCount,
-                inInclusiveRange(level.minGivens, level.maxGivens));
+            expect(
+              p.givensCount,
+              inInclusiveRange(level.minGivens, level.maxGivens),
+            );
           }
           final hs = g.counts[Technique.hiddenSingle] ?? 0;
           switch (level) {
@@ -115,11 +120,15 @@ void main() {
       final mon = InMemoryGenerationMonitor();
       // Reference: master/seed 1 needs more than one attempt (see golden.py output).
       expect(
-        () => Generator(maxAttempts: 1, monitor: mon)
-            .generate(seed: 1, difficulty: Difficulty.master),
-        throwsA(isA<GenerationFailure>()
-            .having((f) => f.metrics.attempts, 'attempts', 1)
-            .having((f) => f.metrics.success, 'success', false)),
+        () => Generator(
+          maxAttempts: 1,
+          monitor: mon,
+        ).generate(seed: 1, difficulty: Difficulty.master),
+        throwsA(
+          isA<GenerationFailure>()
+              .having((f) => f.metrics.attempts, 'attempts', 1)
+              .having((f) => f.metrics.success, 'success', false),
+        ),
       );
       expect(mon.samples(Difficulty.master), hasLength(1));
     });

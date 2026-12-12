@@ -44,15 +44,20 @@ class PremiumService extends ChangeNotifier {
         _setState(PremiumStoreState.unavailable);
         return;
       }
-      _sub ??= iap.purchaseStream.listen(_onPurchases, onError: (Object e) {
-        _lastError = '$e';
-        notifyListeners();
-      });
+      _sub ??= iap.purchaseStream.listen(
+        _onPurchases,
+        onError: (Object e) {
+          _lastError = '$e';
+          notifyListeners();
+        },
+      );
       final resp = await iap.queryProductDetails({AppConfig.premiumProductId});
       _product = resp.productDetails.isEmpty ? null : resp.productDetails.first;
-      _setState(_product == null
-          ? PremiumStoreState.unavailable
-          : PremiumStoreState.ready);
+      _setState(
+        _product == null
+            ? PremiumStoreState.unavailable
+            : PremiumStoreState.ready,
+      );
     } on Object catch (e) {
       _lastError = '$e';
       _setState(PremiumStoreState.unavailable);
@@ -66,7 +71,8 @@ class PremiumService extends ChangeNotifier {
     _lastError = null;
     try {
       return await iap.buyNonConsumable(
-          purchaseParam: PurchaseParam(productDetails: p));
+        purchaseParam: PurchaseParam(productDetails: p),
+      );
     } on Object catch (e) {
       // e.g. a purchase already pending or a StoreKit/Play Billing error.
       _lastError = '$e';

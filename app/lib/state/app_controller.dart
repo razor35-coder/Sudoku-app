@@ -15,12 +15,12 @@ class AppController extends ChangeNotifier {
     PuzzleService? puzzles,
     PremiumService? premium,
     DateTime Function()? clock,
-  })  : games = GameRepository(store),
-        _settingsRepo = SettingsRepository(store),
-        _statsRepo = StatsRepository(store),
-        puzzles = puzzles ?? PuzzleService(),
-        premium = premium ?? PremiumService(store),
-        clock = clock ?? DateTime.now {
+  }) : games = GameRepository(store),
+       _settingsRepo = SettingsRepository(store),
+       _statsRepo = StatsRepository(store),
+       puzzles = puzzles ?? PuzzleService(),
+       premium = premium ?? PremiumService(store),
+       clock = clock ?? DateTime.now {
     _settings = _settingsRepo.load();
     _stats = _statsRepo.load();
     this.premium.loadCached();

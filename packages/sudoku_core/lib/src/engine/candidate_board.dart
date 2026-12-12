@@ -7,8 +7,8 @@ import 'technique.dart';
 class CandidateBoard {
   /// Builds a board from [givens] (81 values, 0 = empty) with full candidates.
   CandidateBoard(List<int> givens)
-      : values = List<int>.of(givens),
-        cands = List<int>.filled(cellCount, 0) {
+    : values = List<int>.of(givens),
+      cands = List<int>.filled(cellCount, 0) {
     if (givens.length != cellCount) {
       throw ArgumentError.value(givens.length, 'givens.length', 'must be 81');
     }

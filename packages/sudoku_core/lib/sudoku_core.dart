@@ -6,7 +6,17 @@ export 'src/engine/candidate_board.dart' show CandidateBoard;
 export 'src/engine/difficulty.dart';
 export 'src/engine/generator.dart';
 export 'src/engine/geometry.dart'
-    show allDigits, cellCount, rowOf, colOf, boxOf, units, peers, digitsOf, popcount, sees;
+    show
+        allDigits,
+        cellCount,
+        rowOf,
+        colOf,
+        boxOf,
+        units,
+        peers,
+        digitsOf,
+        popcount,
+        sees;
 export 'src/engine/grader.dart';
 export 'src/engine/hint.dart';
 export 'src/engine/puzzle.dart';

@@ -42,10 +42,12 @@ void main(List<String> args) {
       }
     }
     final summary = monitor.summary();
-    stdout.writeln(const JsonEncoder.withIndent('  ').convert({
-      'levels': summary,
-      'peakRssMb': (ProcessInfo.maxRss / (1024 * 1024)).toStringAsFixed(1),
-    }));
+    stdout.writeln(
+      const JsonEncoder.withIndent('  ').convert({
+        'levels': summary,
+        'peakRssMb': (ProcessInfo.maxRss / (1024 * 1024)).toStringAsFixed(1),
+      }),
+    );
     if (maxP95 != null) {
       summary.forEach((level, s) {
         if ((s['p95Ms'] ?? 0) > maxP95) {
@@ -87,11 +89,13 @@ void main(List<String> args) {
       });
     }
     final file = File('${outDir.path}/${level.name}.json');
-    file.writeAsStringSync(jsonEncode({
-      'engineVersion': engineVersion,
-      'difficulty': level.code,
-      'puzzles': entries,
-    }));
+    file.writeAsStringSync(
+      jsonEncode({
+        'engineVersion': engineVersion,
+        'difficulty': level.code,
+        'puzzles': entries,
+      }),
+    );
     stdout.writeln('${level.name}: ${entries.length} -> ${file.path}');
   }
   stdout.writeln(const JsonEncoder.withIndent('  ').convert(monitor.summary()));

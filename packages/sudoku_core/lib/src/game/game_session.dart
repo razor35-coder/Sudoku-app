@@ -32,22 +32,32 @@ class CellChange {
   final int afterValue;
   final int afterNotes;
 
-  List<int> toJson() => [cell, beforeValue, beforeNotes, afterValue, afterNotes];
+  List<int> toJson() => [
+    cell,
+    beforeValue,
+    beforeNotes,
+    afterValue,
+    afterNotes,
+  ];
 
   factory CellChange.fromJson(List<dynamic> j) => CellChange(
-        j[0] as int,
-        j[1] as int,
-        j[2] as int,
-        j[3] as int,
-        j[4] as int,
-      );
+    j[0] as int,
+    j[1] as int,
+    j[2] as int,
+    j[3] as int,
+    j[4] as int,
+  );
 }
 
 enum CommandKind { setValue, toggleNote, erase, autoNotes, clearNotes }
 
 class GameCommand {
-  const GameCommand(this.kind, this.changes,
-      {this.selectedBefore, this.selectedAfter});
+  const GameCommand(
+    this.kind,
+    this.changes, {
+    this.selectedBefore,
+    this.selectedAfter,
+  });
   final CommandKind kind;
   final List<CellChange> changes;
 
@@ -56,21 +66,21 @@ class GameCommand {
   final int? selectedAfter;
 
   Map<String, Object?> toJson() => {
-        'k': kind.name,
-        'c': [for (final c in changes) c.toJson()],
-        'sb': selectedBefore,
-        'sa': selectedAfter,
-      };
+    'k': kind.name,
+    'c': [for (final c in changes) c.toJson()],
+    'sb': selectedBefore,
+    'sa': selectedAfter,
+  };
 
   factory GameCommand.fromJson(Map<String, dynamic> j) => GameCommand(
-        CommandKind.values.byName(j['k'] as String),
-        [
-          for (final c in j['c'] as List<dynamic>)
-            CellChange.fromJson(c as List<dynamic>),
-        ],
-        selectedBefore: j['sb'] as int?,
-        selectedAfter: j['sa'] as int?,
-      );
+    CommandKind.values.byName(j['k'] as String),
+    [
+      for (final c in j['c'] as List<dynamic>)
+        CellChange.fromJson(c as List<dynamic>),
+    ],
+    selectedBefore: j['sb'] as int?,
+    selectedAfter: j['sa'] as int?,
+  );
 }
 
 /// Immutable, comparable view of the complete restorable game state.
@@ -82,8 +92,8 @@ class GameSnapshot {
     required this.mistakes,
     required this.hintsUsed,
     required this.status,
-  })  : values = List<int>.unmodifiable(values),
-        notes = List<int>.unmodifiable(notes);
+  }) : values = List<int>.unmodifiable(values),
+       notes = List<int>.unmodifiable(notes);
 
   final List<int> values;
   final List<int> notes;
@@ -116,8 +126,14 @@ class GameSnapshot {
       hintsUsed == other.hintsUsed;
 
   @override
-  int get hashCode => Object.hash(Object.hashAll(values), Object.hashAll(notes),
-      selected, mistakes, hintsUsed, status);
+  int get hashCode => Object.hash(
+    Object.hashAll(values),
+    Object.hashAll(notes),
+    selected,
+    mistakes,
+    hintsUsed,
+    status,
+  );
 }
 
 /// Result of a value entry, for UI feedback (haptics, animation, sound).
@@ -140,10 +156,10 @@ class GameSettings {
   final bool countMistakes;
 
   Map<String, Object?> toJson() => {
-        'autoRemoveNotes': autoRemoveNotes,
-        'mistakeLimit': mistakeLimit,
-        'countMistakes': countMistakes,
-      };
+    'autoRemoveNotes': autoRemoveNotes,
+    'mistakeLimit': mistakeLimit,
+    'countMistakes': countMistakes,
+  };
 
   /// Strict: all keys required with correct types; `mistakeLimit` is null
   /// or >= 1. Throws [FormatException] otherwise.
@@ -167,13 +183,10 @@ class GameSettings {
 }
 
 class GameSession {
-  GameSession(
-    this.puzzle, {
-    this.settings = const GameSettings(),
-    Clock? clock,
-  })  : _clock = clock ?? DateTime.now,
-        _values = List<int>.of(puzzle.givens),
-        _notes = List<int>.filled(cellCount, 0) {
+  GameSession(this.puzzle, {this.settings = const GameSettings(), Clock? clock})
+    : _clock = clock ?? DateTime.now,
+      _values = List<int>.of(puzzle.givens),
+      _notes = List<int>.filled(cellCount, 0) {
     _resumedAt = _clock();
   }
 
@@ -214,13 +227,13 @@ class GameSession {
 
   /// Complete restorable state, for tests, debugging and analytics.
   GameSnapshot snapshot() => GameSnapshot(
-        values: _values,
-        notes: _notes,
-        selected: _selected,
-        mistakes: _mistakes,
-        hintsUsed: _hintsUsed,
-        status: _status,
-      );
+    values: _values,
+    notes: _notes,
+    selected: _selected,
+    mistakes: _mistakes,
+    hintsUsed: _hintsUsed,
+    status: _status,
+  );
 
   /// Increments on every state change; UI can use it for cheap rebuilds.
   int get revision => _revision;
@@ -259,8 +272,10 @@ class GameSession {
   }
 
   /// Cells containing [digit] (for same-number highlighting).
-  List<int> cellsWithDigit(int digit) =>
-      [for (var i = 0; i < cellCount; i++) if (_values[i] == digit) i];
+  List<int> cellsWithDigit(int digit) => [
+    for (var i = 0; i < cellCount; i++)
+      if (_values[i] == digit) i,
+  ];
 
   /// Cells sharing a row, column or box with [cell] (for area highlighting).
   List<int> relatedCells(int cell) => peers[cell];
@@ -311,8 +326,9 @@ class GameSession {
   }
 
   void toggleInputMode() {
-    inputMode =
-        inputMode == InputMode.value ? InputMode.notes : InputMode.value;
+    inputMode = inputMode == InputMode.value
+        ? InputMode.notes
+        : InputMode.value;
     _touch();
   }
 
@@ -492,15 +508,26 @@ class GameSession {
     final keys = after.keys.toList()..sort();
     final changes = <CellChange>[
       for (final cell in keys)
-        CellChange(cell, _values[cell], _notes[cell], after[cell]!.$1,
-            after[cell]!.$2),
+        CellChange(
+          cell,
+          _values[cell],
+          _notes[cell],
+          after[cell]!.$1,
+          after[cell]!.$2,
+        ),
     ];
     for (final c in changes) {
       _values[c.cell] = c.afterValue;
       _notes[c.cell] = c.afterNotes;
     }
-    _undo.add(GameCommand(kind, changes,
-        selectedBefore: _selected, selectedAfter: _selected));
+    _undo.add(
+      GameCommand(
+        kind,
+        changes,
+        selectedBefore: _selected,
+        selectedAfter: _selected,
+      ),
+    );
     if (_undo.length > historyLimit) _undo.removeAt(0);
     _redo.clear();
     _touch();
@@ -535,21 +562,21 @@ class GameSession {
   /// Serializes the full session. A playing session is stored as paused so
   /// time spent outside the app is never counted.
   Map<String, Object?> toJson() => {
-        'schema': schemaVersion,
-        'puzzle': puzzle.toJson(),
-        'settings': settings.toJson(),
-        'values': formatGrid(_values),
-        'notes': List<int>.of(_notes),
-        'mistakes': _mistakes,
-        'hintsUsed': _hintsUsed,
-        'elapsedMs': elapsed.inMilliseconds,
-        'status': (_status == GameStatus.playing ? GameStatus.paused : _status)
-            .name,
-        'selected': _selected,
-        'inputMode': inputMode.name,
-        'undo': [for (final c in _undo) c.toJson()],
-        'redo': [for (final c in _redo) c.toJson()],
-      };
+    'schema': schemaVersion,
+    'puzzle': puzzle.toJson(),
+    'settings': settings.toJson(),
+    'values': formatGrid(_values),
+    'notes': List<int>.of(_notes),
+    'mistakes': _mistakes,
+    'hintsUsed': _hintsUsed,
+    'elapsedMs': elapsed.inMilliseconds,
+    'status':
+        (_status == GameStatus.playing ? GameStatus.paused : _status).name,
+    'selected': _selected,
+    'inputMode': inputMode.name,
+    'undo': [for (final c in _undo) c.toJson()],
+    'redo': [for (final c in _redo) c.toJson()],
+  };
 
   /// Restores a saved session. Any malformed, inconsistent or tampered input
   /// is rejected with a [FormatException] (never a TypeError/RangeError).
@@ -725,7 +752,8 @@ class GameSession {
       throw const FormatException('history selection out of range');
     }
     for (final c in cmd.changes) {
-      final valid = c.cell >= 0 &&
+      final valid =
+          c.cell >= 0 &&
           c.cell < cellCount &&
           !puzzle.isGiven(c.cell) &&
           c.beforeValue >= 0 &&

@@ -54,28 +54,30 @@ class SudokuBoard extends StatelessWidget {
         : '${s.cell(sel)}: ${view.values[sel] == 0 ? '-' : view.values[sel]}';
     return AspectRatio(
       aspectRatio: 1,
-      child: LayoutBuilder(builder: (context, box) {
-        final size = box.maxWidth;
-        return Semantics(
-          label: label,
-          container: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (d) {
-              final cellSize = size / 9;
-              final c = (d.localPosition.dx / cellSize).floor().clamp(0, 8);
-              final r = (d.localPosition.dy / cellSize).floor().clamp(0, 8);
-              onTap(r * 9 + c);
-            },
-            child: RepaintBoundary(
-              child: CustomPaint(
-                size: Size.square(size),
-                painter: _BoardPainter(view, colors),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = box.maxWidth;
+          return Semantics(
+            label: label,
+            container: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (d) {
+                final cellSize = size / 9;
+                final c = (d.localPosition.dx / cellSize).floor().clamp(0, 8);
+                final r = (d.localPosition.dy / cellSize).floor().clamp(0, 8);
+                onTap(r * 9 + c);
+              },
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: Size.square(size),
+                  painter: _BoardPainter(view, colors),
+                ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 }
@@ -117,7 +119,10 @@ class _BoardPainter extends CustomPainter {
       }
       if (bg != null) {
         fill.color = bg;
-        canvas.drawRect(Rect.fromLTWH((i % 9) * cs, (i ~/ 9) * cs, cs, cs), fill);
+        canvas.drawRect(
+          Rect.fromLTWH((i % 9) * cs, (i ~/ 9) * cs, cs, cs),
+          fill,
+        );
       }
     }
 
@@ -135,12 +140,12 @@ class _BoardPainter extends CustomPainter {
     // ---- digits and notes
     if (!v.hidden) {
       TextStyle digitStyle(Color color, FontWeight w) => TextStyle(
-            color: color,
-            fontSize: cs * 0.56,
-            fontWeight: w,
-            height: 1,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          );
+        color: color,
+        fontSize: cs * 0.56,
+        fontWeight: w,
+        height: 1,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
       final noteSize = cs * 0.24;
       for (var i = 0; i < 81; i++) {
         final x = (i % 9) * cs;
@@ -148,8 +153,10 @@ class _BoardPainter extends CustomPainter {
         final value = v.values[i];
         if (value != 0) {
           final given = v.givens[i] != 0;
-          final wrong = !given &&
-              ((v.showWrong && value != v.solution[i]) || v.conflicts.contains(i));
+          final wrong =
+              !given &&
+              ((v.showWrong && value != v.solution[i]) ||
+                  v.conflicts.contains(i));
           final color = given ? c.given : (wrong ? c.wrong : c.entered);
           _drawCentered(
             canvas,
@@ -163,8 +170,11 @@ class _BoardPainter extends CustomPainter {
               ..color = c.wrong
               ..strokeWidth = 2
               ..strokeCap = StrokeCap.round;
-            canvas.drawLine(Offset(x + cs * 0.32, y + cs * 0.84),
-                Offset(x + cs * 0.68, y + cs * 0.84), u);
+            canvas.drawLine(
+              Offset(x + cs * 0.32, y + cs * 0.84),
+              Offset(x + cs * 0.68, y + cs * 0.84),
+              u,
+            );
           }
         } else if (v.notes[i] != 0) {
           for (var d = 1; d <= 9; d++) {
@@ -212,8 +222,13 @@ class _BoardPainter extends CustomPainter {
       text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(r.left + (r.width - tp.width) / 2,
-        r.top + (r.height - tp.height) / 2));
+    tp.paint(
+      canvas,
+      Offset(
+        r.left + (r.width - tp.width) / 2,
+        r.top + (r.height - tp.height) / 2,
+      ),
+    );
   }
 
   @override

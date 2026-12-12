@@ -44,10 +44,12 @@ List<List<int>> _buildUnits() {
   for (var b = 0; b < 9; b++) {
     final br = (b ~/ 3) * 3;
     final bc = (b % 3) * 3;
-    result.add(List<int>.unmodifiable([
-      for (var i = 0; i < 3; i++)
-        for (var j = 0; j < 3; j++) (br + i) * 9 + bc + j,
-    ]));
+    result.add(
+      List<int>.unmodifiable([
+        for (var i = 0; i < 3; i++)
+          for (var j = 0; j < 3; j++) (br + i) * 9 + bc + j,
+      ]),
+    );
   }
   return result;
 }
@@ -82,9 +84,9 @@ int popcount(int mask) => _popTable[mask & allDigits];
 
 /// Digits (1..9, ascending) contained in [mask].
 List<int> digitsOf(int mask) => <int>[
-      for (var d = 0; d < 9; d++)
-        if ((mask >> d) & 1 == 1) d + 1,
-    ];
+  for (var d = 0; d < 9; d++)
+    if ((mask >> d) & 1 == 1) d + 1,
+];
 
 /// Bit for digit [d] (1..9).
 int bitOf(int d) => 1 << (d - 1);

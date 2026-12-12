@@ -7,4 +7,5 @@ String formatDuration(Duration d) {
 }
 
 /// Formats milliseconds or a dash.
-String formatMs(int? ms) => ms == null ? '—' : formatDuration(Duration(milliseconds: ms));
+String formatMs(int? ms) =>
+    ms == null ? '—' : formatDuration(Duration(milliseconds: ms));

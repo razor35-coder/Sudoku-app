@@ -22,8 +22,10 @@ const Set<int> supportedEngineVersions = {3};
 /// does not support (older unreleased versions or a newer app).
 class UnsupportedEngineVersion extends FormatException {
   UnsupportedEngineVersion(this.version)
-      : super('unsupported engine version $version '
-            '(supported: ${supportedEngineVersions.join(', ')})');
+    : super(
+        'unsupported engine version $version '
+        '(supported: ${supportedEngineVersions.join(', ')})',
+      );
 
   final Object? version;
 }
@@ -125,9 +127,9 @@ class Puzzle {
     required this.hardest,
     required this.seed,
     this.version = engineVersion,
-  })  : givens = List<int>.unmodifiable(givens),
-        solution = List<int>.unmodifiable(solution),
-        id = puzzleIdFor(givens) {
+  }) : givens = List<int>.unmodifiable(givens),
+       solution = List<int>.unmodifiable(solution),
+       id = puzzleIdFor(givens) {
     final problem = integrityProblem(
       givens: this.givens,
       solution: this.solution,
@@ -198,15 +200,15 @@ class Puzzle {
   bool isGiven(int cell) => givens[cell] != 0;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'givens': formatGrid(givens),
-        'solution': formatGrid(solution),
-        'difficulty': difficulty.code,
-        'score': score,
-        'hardest': hardest?.name,
-        'seed': seed,
-        'version': version,
-      };
+    'id': id,
+    'givens': formatGrid(givens),
+    'solution': formatGrid(solution),
+    'difficulty': difficulty.code,
+    'score': score,
+    'hardest': hardest?.name,
+    'seed': seed,
+    'version': version,
+  };
 
   /// Restores a serialized puzzle. Every field is required and validated:
   /// strict grids, integrity ([integrityProblem]), stored ID == computed ID,
@@ -306,6 +308,7 @@ class Puzzle {
   int get hashCode => id.hashCode;
 
   @override
-  String toString() => 'Puzzle($displayId, ${difficulty.name}, '
+  String toString() =>
+      'Puzzle($displayId, ${difficulty.name}, '
       'givens: $givensCount, score: $score, hardest: ${hardest?.name})';
 }

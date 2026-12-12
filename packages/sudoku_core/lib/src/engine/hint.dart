@@ -64,7 +64,8 @@ class Hint {
   final String explanation;
 
   @override
-  String toString() => 'Hint(${kind.name}, ${technique?.name}, '
+  String toString() =>
+      'Hint(${kind.name}, ${technique?.name}, '
       '${cellName(cell)}${digit == null ? '' : '=$digit'})';
 }
 
@@ -89,9 +90,8 @@ int? unitContaining(Iterable<int> cells) {
   return null;
 }
 
-String _cells(Iterable<int> cells) => (cells.toSet().toList()..sort())
-    .map(cellName)
-    .join(', ');
+String _cells(Iterable<int> cells) =>
+    (cells.toSet().toList()..sort()).map(cellName).join(', ');
 
 String _digits(Iterable<int> digits) =>
     (digits.toSet().toList()..sort()).join(', ');
@@ -118,7 +118,8 @@ class HintEngine {
         return Hint(
           kind: HintKind.incorrectEntry,
           cell: i,
-          explanation: 'The $v in ${cellName(i)} is not correct. '
+          explanation:
+              'The $v in ${cellName(i)} is not correct. '
               'Remove it before continuing.',
         );
       }
@@ -130,7 +131,8 @@ class HintEngine {
           return Hint(
             kind: HintKind.incorrectNotes,
             cell: i,
-            explanation: 'The notes in ${cellName(i)} are missing a digit '
+            explanation:
+                'The notes in ${cellName(i)} are missing a digit '
                 'that belongs there. Review or refill the notes for this cell.',
           );
         }
@@ -152,7 +154,8 @@ class HintEngine {
         kind: HintKind.reveal,
         cell: best,
         digit: solution[best],
-        explanation: 'No standard technique leads to a placement from here. '
+        explanation:
+            'No standard technique leads to a placement from here. '
             'Revealing ${cellName(best)} = ${solution[best]}.',
       );
     }
@@ -204,7 +207,8 @@ class HintEngine {
       unit: step.unit,
       leadsTo: target,
       stepsToPlacement: steps,
-      explanation: '$explanation This leads to ${target.digit} in '
+      explanation:
+          '$explanation This leads to ${target.digit} in '
           '${cellName(target.cell)}.',
     );
   }
@@ -291,8 +295,8 @@ class HintEngine {
         final title = s.technique == Technique.xWing
             ? 'X-Wing'
             : s.technique == Technique.swordfish
-                ? 'Swordfish'
-                : 'Jellyfish';
+            ? 'Swordfish'
+            : 'Jellyfish';
         return '$title: in $baseName ${_digits(base.map((x) => x + 1))}, $d '
             'appears only in $coverName ${_digits(cover.map((x) => x + 1))}. '
             'So $d can be removed from those $coverName elsewhere: '

@@ -19,7 +19,8 @@ class GameSlot {
 
   bool get isDaily => dailyDay != null;
 
-  String get key => isDaily ? 'game.daily.$dailyDay' : 'game.level.${difficulty!.name}';
+  String get key =>
+      isDaily ? 'game.daily.$dailyDay' : 'game.level.${difficulty!.name}';
 
   static GameSlot? fromKey(String key) {
     if (key.startsWith('game.daily.')) {

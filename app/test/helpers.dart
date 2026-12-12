@@ -10,8 +10,8 @@ import 'package:sudoku_app/ui/home/home_screen.dart';
 
 /// Synchronous puzzle generation (no isolate) for widget tests.
 PuzzleService testPuzzles() => PuzzleService(
-      generator: (seed, d) async => PuzzleService.generateWithFallback(seed, d),
-    );
+  generator: (seed, d) async => PuzzleService.generateWithFallback(seed, d),
+);
 
 AppController testApp({MemoryStore? store, DateTime Function()? clock}) =>
     AppController(
@@ -21,7 +21,11 @@ AppController testApp({MemoryStore? store, DateTime Function()? clock}) =>
     );
 
 /// Wraps [child] with the app's theme, localisation and scope.
-Widget harness(AppController app, Widget child, {Locale locale = const Locale('en')}) {
+Widget harness(
+  AppController app,
+  Widget child, {
+  Locale locale = const Locale('en'),
+}) {
   return AppScope(
     controller: app,
     child: MaterialApp(

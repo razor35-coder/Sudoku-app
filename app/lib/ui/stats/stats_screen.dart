@@ -40,8 +40,14 @@ class _StatsScreenState extends State<StatsScreen> {
                   title: Text(s.resetStats),
                   content: Text(s.resetStatsConfirm),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-                    FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.reset)),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.reset),
+                    ),
                   ],
                 ),
               );
@@ -58,15 +64,21 @@ class _StatsScreenState extends State<StatsScreen> {
             children: [
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Row(children: [
-                  _Chip(label: s.allLevels, selected: _level == null, onTap: () => setState(() => _level = null)),
-                  for (final d in Difficulty.values)
+                child: Row(
+                  children: [
                     _Chip(
-                      label: s.difficulty(d),
-                      selected: _level == d,
-                      onTap: () => setState(() => _level = d),
+                      label: s.allLevels,
+                      selected: _level == null,
+                      onTap: () => setState(() => _level = null),
                     ),
-                ]),
+                    for (final d in Difficulty.values)
+                      _Chip(
+                        label: s.difficulty(d),
+                        selected: _level == d,
+                        onTap: () => setState(() => _level = d),
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               GridView.count(
@@ -79,11 +91,18 @@ class _StatsScreenState extends State<StatsScreen> {
                 children: [
                   _Tile(s.played, '${shown.played}'),
                   _Tile(s.completed, '${shown.completed}'),
-                  _Tile(s.winRate,
-                      shown.winRate == null ? s.noData : '${(shown.winRate! * 100).round()}%'),
+                  _Tile(
+                    s.winRate,
+                    shown.winRate == null
+                        ? s.noData
+                        : '${(shown.winRate! * 100).round()}%',
+                  ),
                   _Tile(s.bestTime, formatMs(shown.bestMs)),
                   _Tile(s.average, formatMs(shown.averageMs)),
-                  _Tile(s.dailyStreak, '${stats.currentStreak(today)} ${s.days}'),
+                  _Tile(
+                    s.dailyStreak,
+                    '${stats.currentStreak(today)} ${s.days}',
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -99,7 +118,11 @@ class _StatsScreenState extends State<StatsScreen> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap});
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -107,9 +130,13 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(label: Text(label), selected: selected, onSelected: (_) => onTap()),
-      );
+    padding: const EdgeInsets.only(right: 8),
+    child: ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    ),
+  );
 }
 
 class _Tile extends StatelessWidget {
@@ -128,13 +155,20 @@ class _Tile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(label, style: theme.textTheme.labelLarge?.copyWith(color: context.boardColors.note)),
+            Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: context.boardColors.note,
+              ),
+            ),
             const SizedBox(height: 6),
-            Text(value,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                )),
+            Text(
+              value,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ],
         ),
       ),
@@ -151,29 +185,35 @@ class _LevelTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final theme = Theme.of(context);
-    final head = theme.textTheme.labelMedium?.copyWith(color: context.boardColors.note);
+    final head = theme.textTheme.labelMedium?.copyWith(
+      color: context.boardColors.note,
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Table(
           columnWidths: const {0: FlexColumnWidth(1.6)},
           children: [
-            TableRow(children: [
-              const SizedBox(),
-              Text(s.played, style: head, textAlign: TextAlign.end),
-              Text(s.completed, style: head, textAlign: TextAlign.end),
-              Text(s.bestTime, style: head, textAlign: TextAlign.end),
-            ]),
+            TableRow(
+              children: [
+                const SizedBox(),
+                Text(s.played, style: head, textAlign: TextAlign.end),
+                Text(s.completed, style: head, textAlign: TextAlign.end),
+                Text(s.bestTime, style: head, textAlign: TextAlign.end),
+              ],
+            ),
             for (final d in Difficulty.values)
-              TableRow(children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Text(s.difficulty(d)),
-                ),
-                _cell('${stats.level(d).played}'),
-                _cell('${stats.level(d).completed}'),
-                _cell(formatMs(stats.level(d).bestMs)),
-              ]),
+              TableRow(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Text(s.difficulty(d)),
+                  ),
+                  _cell('${stats.level(d).played}'),
+                  _cell('${stats.level(d).completed}'),
+                  _cell(formatMs(stats.level(d).bestMs)),
+                ],
+              ),
           ],
         ),
       ),
@@ -181,7 +221,7 @@ class _LevelTable extends StatelessWidget {
   }
 
   Widget _cell(String t) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(t, textAlign: TextAlign.end),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Text(t, textAlign: TextAlign.end),
+  );
 }

@@ -119,20 +119,20 @@ class AppTheme {
   static const Color _seedDark = Color(0xFF8FA6FF);
 
   static ThemeData light() => _build(
-        brightness: Brightness.light,
-        seed: _seedLight,
-        background: const Color(0xFFF6F5F2),
-        surface: const Color(0xFFFFFFFF),
-        board: BoardColors.light,
-      );
+    brightness: Brightness.light,
+    seed: _seedLight,
+    background: const Color(0xFFF6F5F2),
+    surface: const Color(0xFFFFFFFF),
+    board: BoardColors.light,
+  );
 
   static ThemeData dark() => _build(
-        brightness: Brightness.dark,
-        seed: _seedDark,
-        background: const Color(0xFF0F1115),
-        surface: const Color(0xFF171A20),
-        board: BoardColors.dark,
-      );
+    brightness: Brightness.dark,
+    seed: _seedDark,
+    background: const Color(0xFF0F1115),
+    surface: const Color(0xFF171A20),
+    board: BoardColors.dark,
+  );
 
   static ThemeData _build({
     required Brightness brightness,
@@ -184,14 +184,18 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),

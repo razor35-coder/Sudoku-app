@@ -13,7 +13,7 @@ import 'stats.dart';
 /// player always gets a valid, unique, correctly graded puzzle.
 class PuzzleService {
   PuzzleService({Future<Puzzle> Function(int seed, Difficulty d)? generator})
-      : _generator = generator ?? _generateInIsolate;
+    : _generator = generator ?? _generateInIsolate;
 
   final Future<Puzzle> Function(int seed, Difficulty d) _generator;
 
@@ -23,14 +23,14 @@ class PuzzleService {
   /// Daily puzzle: same for every player on a calendar day, offline.
   /// Difficulty rotates through the week (Mon easy … Sun master).
   static Difficulty dailyDifficulty(DateTime day) => const [
-        Difficulty.easy, // Monday
-        Difficulty.medium,
-        Difficulty.medium,
-        Difficulty.hard,
-        Difficulty.hard,
-        Difficulty.expert,
-        Difficulty.master, // Sunday
-      ][day.weekday - 1];
+    Difficulty.easy, // Monday
+    Difficulty.medium,
+    Difficulty.medium,
+    Difficulty.hard,
+    Difficulty.hard,
+    Difficulty.expert,
+    Difficulty.master, // Sunday
+  ][day.weekday - 1];
 
   static int dailySeed(DateTime day) =>
       deriveSeed(int.parse(dayKey(day).replaceAll('-', '')), 0xDA11);
@@ -50,9 +50,9 @@ class PuzzleService {
   /// Synchronous core used inside the isolate (and directly in tests).
   static Puzzle generateWithFallback(int seed, Difficulty d) {
     try {
-      return Generator(timeLimit: AppConfig.generationBudget)
-          .generate(seed: seed, difficulty: d)
-          .puzzle;
+      return Generator(
+        timeLimit: AppConfig.generationBudget,
+      ).generate(seed: seed, difficulty: d).puzzle;
     } on GenerationFailure {
       // Deterministic for daily puzzles: retry the same seed without budget
       // first, then derived seeds.

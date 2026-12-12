@@ -17,8 +17,8 @@ class GameController extends ChangeNotifier {
     required this.slot,
     required GameSession session,
     Duration autosaveDelay = const Duration(milliseconds: 300),
-  })  : _session = session,
-        _autosaveDelay = autosaveDelay {
+  }) : _session = session,
+       _autosaveDelay = autosaveDelay {
     _wasFinished = session.isFinished;
     // Opening a game resumes it; time while the app was closed never counts.
     if (session.status == GameStatus.paused) session.resume();

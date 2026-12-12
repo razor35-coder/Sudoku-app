@@ -35,15 +35,15 @@ class GenerationMetrics {
   final bool timedOut;
 
   Map<String, Object> toJson() => {
-        'timedOut': timedOut,
-        'difficulty': difficulty.name,
-        'seed': seed,
-        'attempts': attempts,
-        'elapsedUs': elapsed.inMicroseconds,
-        'solverNodes': solverNodes,
-        'gradeCalls': gradeCalls,
-        'success': success,
-      };
+    'timedOut': timedOut,
+    'difficulty': difficulty.name,
+    'seed': seed,
+    'attempts': attempts,
+    'elapsedUs': elapsed.inMicroseconds,
+    'solverNodes': solverNodes,
+    'gradeCalls': gradeCalls,
+    'success': success,
+  };
 }
 
 /// Receives metrics for every generation (performance monitoring hook).
@@ -126,7 +126,10 @@ class Generator {
 
   /// Deterministic: the same (seed, difficulty, engineVersion) always yields
   /// the same puzzle. Throws [GenerationFailure] when the budget runs out.
-  GenerationResult generate({required int seed, required Difficulty difficulty}) {
+  GenerationResult generate({
+    required int seed,
+    required Difficulty difficulty,
+  }) {
     final s = seed & 0xFFFFFFFF;
     final sw = Stopwatch()..start();
     final solver = Solver();

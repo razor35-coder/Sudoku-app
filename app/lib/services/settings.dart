@@ -33,10 +33,10 @@ class AppSettings {
 
   /// Session rules for a new game.
   GameSettings toGameSettings() => GameSettings(
-        autoRemoveNotes: autoRemoveNotes,
-        countMistakes: mistakeCheck,
-        mistakeLimit: mistakeCheck && mistakeLimit ? 3 : null,
-      );
+    autoRemoveNotes: autoRemoveNotes,
+    countMistakes: mistakeCheck,
+    mistakeLimit: mistakeCheck && mistakeLimit ? 3 : null,
+  );
 
   AppSettings copyWith({
     ThemeMode? themeMode,
@@ -47,28 +47,27 @@ class AppSettings {
     bool? highlightRelated,
     bool? highlightSame,
     bool? showTimer,
-  }) =>
-      AppSettings(
-        themeMode: themeMode ?? this.themeMode,
-        languageCode: languageCode != null ? languageCode() : this.languageCode,
-        mistakeCheck: mistakeCheck ?? this.mistakeCheck,
-        mistakeLimit: mistakeLimit ?? this.mistakeLimit,
-        autoRemoveNotes: autoRemoveNotes ?? this.autoRemoveNotes,
-        highlightRelated: highlightRelated ?? this.highlightRelated,
-        highlightSame: highlightSame ?? this.highlightSame,
-        showTimer: showTimer ?? this.showTimer,
-      );
+  }) => AppSettings(
+    themeMode: themeMode ?? this.themeMode,
+    languageCode: languageCode != null ? languageCode() : this.languageCode,
+    mistakeCheck: mistakeCheck ?? this.mistakeCheck,
+    mistakeLimit: mistakeLimit ?? this.mistakeLimit,
+    autoRemoveNotes: autoRemoveNotes ?? this.autoRemoveNotes,
+    highlightRelated: highlightRelated ?? this.highlightRelated,
+    highlightSame: highlightSame ?? this.highlightSame,
+    showTimer: showTimer ?? this.showTimer,
+  );
 
   Map<String, Object?> toJson() => {
-        'themeMode': themeMode.name,
-        'languageCode': languageCode,
-        'mistakeCheck': mistakeCheck,
-        'mistakeLimit': mistakeLimit,
-        'autoRemoveNotes': autoRemoveNotes,
-        'highlightRelated': highlightRelated,
-        'highlightSame': highlightSame,
-        'showTimer': showTimer,
-      };
+    'themeMode': themeMode.name,
+    'languageCode': languageCode,
+    'mistakeCheck': mistakeCheck,
+    'mistakeLimit': mistakeLimit,
+    'autoRemoveNotes': autoRemoveNotes,
+    'highlightRelated': highlightRelated,
+    'highlightSame': highlightSame,
+    'showTimer': showTimer,
+  };
 
   /// Unknown or malformed values fall back to defaults individually, so a
   /// partially broken settings blob never blocks the app.
@@ -83,7 +82,9 @@ class AppSettings {
     final lang = j['languageCode'];
     return AppSettings(
       themeMode: mode.isEmpty ? d.themeMode : mode.first,
-      languageCode: lang is String && (lang == 'tr' || lang == 'en') ? lang : null,
+      languageCode: lang is String && (lang == 'tr' || lang == 'en')
+          ? lang
+          : null,
       mistakeCheck: b('mistakeCheck', d.mistakeCheck),
       mistakeLimit: b('mistakeLimit', d.mistakeLimit),
       autoRemoveNotes: b('autoRemoveNotes', d.autoRemoveNotes),
@@ -105,11 +106,13 @@ class SettingsRepository {
     if (raw == null) return const AppSettings();
     try {
       return AppSettings.fromJson(
-          Map<String, Object?>.from(jsonDecode(raw) as Map<String, dynamic>));
+        Map<String, Object?>.from(jsonDecode(raw) as Map<String, dynamic>),
+      );
     } on Object {
       return const AppSettings();
     }
   }
 
-  Future<void> save(AppSettings s) => _store.setString(_key, jsonEncode(s.toJson()));
+  Future<void> save(AppSettings s) =>
+      _store.setString(_key, jsonEncode(s.toJson()));
 }

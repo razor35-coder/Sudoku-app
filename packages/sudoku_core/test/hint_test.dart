@@ -22,18 +22,27 @@ void checkHint(Hint h, List<int> givens, List<int> solution, List<int> values) {
       expect(givens[h.cell], 0);
       expect(values[h.cell], 0, reason: 'targets an empty cell');
       expect(h.digit, solution[h.cell], reason: 'correct digit');
-      expect((board.cands[h.cell] >> (h.digit! - 1)) & 1, 1,
-          reason: 'digit is a current candidate');
+      expect(
+        (board.cands[h.cell] >> (h.digit! - 1)) & 1,
+        1,
+        reason: 'digit is a current candidate',
+      );
       expect(h.explanation, contains(cellName(h.cell)));
       expect(h.explanation, contains('${h.digit}'));
     case HintKind.elimination:
       expect(h.eliminations, isNotEmpty);
       for (final e in h.eliminations) {
         expect(values[e.cell], 0);
-        expect(e.digit, isNot(solution[e.cell]),
-            reason: 'never eliminates the solution');
-        expect((board.cands[e.cell] >> (e.digit - 1)) & 1, 1,
-            reason: 'eliminated digit is a current candidate');
+        expect(
+          e.digit,
+          isNot(solution[e.cell]),
+          reason: 'never eliminates the solution',
+        );
+        expect(
+          (board.cands[e.cell] >> (e.digit - 1)) & 1,
+          1,
+          reason: 'eliminated digit is a current candidate',
+        );
         // Independent refutation: placing it must make the puzzle unsolvable.
         final trial = List<int>.of(values)..[e.cell] = e.digit;
         expect(Solver().countSolutions(trial, limit: 1), 0);
@@ -86,10 +95,14 @@ void main() {
   test('incorrect entry is reported before anything else', () {
     final p = Generator().generate(seed: 3, difficulty: Difficulty.easy).puzzle;
     final values = List<int>.of(p.givens);
-    final empties = [for (var i = 0; i < 81; i++) if (values[i] == 0) i];
+    final empties = [
+      for (var i = 0; i < 81; i++)
+        if (values[i] == 0) i,
+    ];
     final bad = empties[5];
     values[bad] = p.solution[bad] % 9 + 1;
-    final notes = List<int>.filled(81, 0)..[empties[0]] = 1; // also wrong notes?
+    final notes = List<int>.filled(81, 0)
+      ..[empties[0]] = 1; // also wrong notes?
     final h = engine.next(solution: p.solution, values: values, notes: notes)!;
     expect(h.kind, HintKind.incorrectEntry);
     expect(h.cell, bad);
@@ -97,17 +110,28 @@ void main() {
   });
 
   test('notes missing the solution digit are reported', () {
-    final p = Generator().generate(seed: 4, difficulty: Difficulty.medium).puzzle;
-    final c = [for (var i = 0; i < 81; i++) if (p.givens[i] == 0) i][3];
+    final p = Generator()
+        .generate(seed: 4, difficulty: Difficulty.medium)
+        .puzzle;
+    final c = [
+      for (var i = 0; i < 81; i++)
+        if (p.givens[i] == 0) i,
+    ][3];
     final notes = List<int>.filled(81, 0)
       ..[c] = allDigits & ~(1 << (p.solution[c] - 1));
-    final h = engine.next(solution: p.solution, values: p.givens, notes: notes)!;
+    final h = engine.next(
+      solution: p.solution,
+      values: p.givens,
+      notes: notes,
+    )!;
     expect(h.kind, HintKind.incorrectNotes);
     expect(h.cell, c);
     // Correct notes do not trigger it.
     notes[c] = allDigits;
-    expect(engine.next(solution: p.solution, values: p.givens, notes: notes)!.kind,
-        isNot(HintKind.incorrectNotes));
+    expect(
+      engine.next(solution: p.solution, values: p.givens, notes: notes)!.kind,
+      isNot(HintKind.incorrectNotes),
+    );
   });
 
   test('every level can be completed with hints alone and no reveal', () {
@@ -140,8 +164,11 @@ void main() {
             }
             for (final e in step.eliminations) {
               expect(e.digit, isNot(solution[e.cell]));
-              expect(text, contains(cellName(e.cell)),
-                  reason: 'explanation names every affected cell');
+              expect(
+                text,
+                contains(cellName(e.cell)),
+                reason: 'explanation names every affected cell',
+              );
             }
           }
           b.apply(step);

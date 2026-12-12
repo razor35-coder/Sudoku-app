@@ -46,8 +46,10 @@ Iterable<List<T>> combinations<T>(List<T> items, int k, [int start = 0]) sync* {
   }
 }
 
-List<int> _positions(CandidateBoard b, List<int> unit, int bit) =>
-    <int>[for (final i in unit) if (b.has(i, bit)) i];
+List<int> _positions(CandidateBoard b, List<int> unit, int bit) => <int>[
+  for (final i in unit)
+    if (b.has(i, bit)) i,
+];
 
 // ------------------------------------------------------------------ singles
 
@@ -123,8 +125,12 @@ SolveStep? findLockedCandidates(CandidateBoard b) {
             if (boxOf[i] != bx && b.has(i, bit)) CellDigit(i, d + 1),
         ];
         if (el.isNotEmpty) {
-          return SolveStep.eliminate(Technique.lockedPointing, el,
-              pattern: pos, unit: 18 + bx);
+          return SolveStep.eliminate(
+            Technique.lockedPointing,
+            el,
+            pattern: pos,
+            unit: 18 + bx,
+          );
         }
       }
     }
@@ -144,8 +150,12 @@ SolveStep? findLockedCandidates(CandidateBoard b) {
           if (!inLine.contains(i) && b.has(i, bit)) CellDigit(i, d + 1),
       ];
       if (el.isNotEmpty) {
-        return SolveStep.eliminate(Technique.lockedClaiming, el,
-            pattern: pos, unit: ui);
+        return SolveStep.eliminate(
+          Technique.lockedClaiming,
+          el,
+          pattern: pos,
+          unit: ui,
+        );
       }
     }
   }
@@ -191,8 +201,12 @@ SolveStep? findNakedSubset(CandidateBoard b, int k) {
         }
       }
       if (el.isNotEmpty) {
-        return SolveStep.eliminate(_nakedNames[k]!, el,
-            pattern: combo, unit: units.indexOf(u));
+        return SolveStep.eliminate(
+          _nakedNames[k]!,
+          el,
+          pattern: combo,
+          unit: units.indexOf(u),
+        );
       }
     }
   }
@@ -201,12 +215,18 @@ SolveStep? findNakedSubset(CandidateBoard b, int k) {
 
 SolveStep? findHiddenSubset(CandidateBoard b, int k) {
   for (final u in units) {
-    final empties = <int>[for (final i in u) if (b.values[i] == 0) i];
+    final empties = <int>[
+      for (final i in u)
+        if (b.values[i] == 0) i,
+    ];
     if (empties.length <= k) continue;
     final pos = <int, List<int>>{};
     for (var d = 0; d < 9; d++) {
       final bit = 1 << d;
-      final p = <int>[for (final i in empties) if ((b.cands[i] & bit) != 0) i];
+      final p = <int>[
+        for (final i in empties)
+          if ((b.cands[i] & bit) != 0) i,
+      ];
       if (p.length >= 2 && p.length <= k) pos[d] = p;
     }
     final ds = pos.keys.toList()..sort();
@@ -227,8 +247,12 @@ SolveStep? findHiddenSubset(CandidateBoard b, int k) {
         }
       }
       if (el.isNotEmpty) {
-        return SolveStep.eliminate(_hiddenNames[k]!, el,
-            pattern: cells, unit: units.indexOf(u));
+        return SolveStep.eliminate(
+          _hiddenNames[k]!,
+          el,
+          pattern: cells,
+          unit: units.indexOf(u),
+        );
       }
     }
   }

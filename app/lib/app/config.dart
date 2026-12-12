@@ -5,8 +5,10 @@
 class AppConfig {
   const AppConfig._();
 
-  static const String appName =
-      String.fromEnvironment('APP_NAME', defaultValue: 'Sudoku');
+  static const String appName = String.fromEnvironment(
+    'APP_NAME',
+    defaultValue: 'Sudoku',
+  );
 
   /// Non-consumable product that unlocks Premium on both stores.
   static const String premiumProductId = String.fromEnvironment(

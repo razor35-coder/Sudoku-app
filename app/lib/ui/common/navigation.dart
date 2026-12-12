@@ -19,7 +19,8 @@ Future<void> openGame(
 }) {
   final route = MaterialPageRoute<void>(
     builder: (_) => GameScreen(
-      createController: () => GameController(app: app, slot: slot, session: session),
+      createController: () =>
+          GameController(app: app, slot: slot, session: session),
     ),
   );
   final nav = Navigator.of(context);
@@ -28,24 +29,35 @@ Future<void> openGame(
 
 /// Shows a blocking progress dialog while [work] runs. Returns null and
 /// shows a message on failure.
-Future<T?> withProgress<T>(BuildContext context, Future<T> Function() work) async {
+Future<T?> withProgress<T>(
+  BuildContext context,
+  Future<T> Function() work,
+) async {
   final s = S.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final nav = Navigator.of(context, rootNavigator: true);
-  unawaited(showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        content: Row(children: [
-          const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)),
-          const SizedBox(width: 20),
-          Expanded(child: Text(s.generating)),
-        ]),
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+              const SizedBox(width: 20),
+              Expanded(child: Text(s.generating)),
+            ],
+          ),
+        ),
       ),
     ),
-  ));
+  );
   try {
     return await work();
   } on Object catch (e) {
@@ -58,8 +70,12 @@ Future<T?> withProgress<T>(BuildContext context, Future<T> Function() work) asyn
 }
 
 /// Generates and opens a new game in [slot].
-Future<void> startNewGame(BuildContext context, AppController app, GameSlot slot,
-    {bool replace = false}) async {
+Future<void> startNewGame(
+  BuildContext context,
+  AppController app,
+  GameSlot slot, {
+  bool replace = false,
+}) async {
   final session = await withProgress(context, () => app.newGame(slot));
   if (session == null || !context.mounted) return;
   await openGame(context, app, slot, session, replace: replace);

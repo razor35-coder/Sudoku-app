@@ -11,13 +11,18 @@ import 'package:sudoku_core/sudoku_core.dart';
 
 import 'helpers.dart';
 
-final Puzzle easyPuzzle = PuzzleService.generateWithFallback(7, Difficulty.easy);
+final Puzzle easyPuzzle = PuzzleService.generateWithFallback(
+  7,
+  Difficulty.easy,
+);
 
 /// Taps the centre of [cell] on the board.
 Future<void> tapCell(WidgetTester tester, int cell) async {
   final box = tester.getRect(find.byType(SudokuBoard));
   final cs = box.width / 9;
-  await tester.tapAt(box.topLeft + Offset((cell % 9 + 0.5) * cs, (cell ~/ 9 + 0.5) * cs));
+  await tester.tapAt(
+    box.topLeft + Offset((cell % 9 + 0.5) * cs, (cell ~/ 9 + 0.5) * cs),
+  );
   await tester.pump();
 }
 
@@ -26,15 +31,23 @@ Future<void> tapKey(WidgetTester tester, String key) async {
   await tester.pump();
 }
 
-Future<(AppController, GameController)> pumpGame(WidgetTester tester, {Puzzle? puzzle}) async {
+Future<(AppController, GameController)> pumpGame(
+  WidgetTester tester, {
+  Puzzle? puzzle,
+}) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final app = testApp();
   final slot = GameSlot.level(Difficulty.easy);
-  final session = GameSession(puzzle ?? easyPuzzle, settings: app.settings.toGameSettings());
+  final session = GameSession(
+    puzzle ?? easyPuzzle,
+    settings: app.settings.toGameSettings(),
+  );
   final controller = GameController(app: app, slot: slot, session: session);
-  await tester.pumpWidget(harness(app, GameScreen(createController: () => controller)));
+  await tester.pumpWidget(
+    harness(app, GameScreen(createController: () => controller)),
+  );
   await tester.pump();
   return (app, controller);
 }
@@ -46,21 +59,38 @@ Future<void> unmount(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('home shows the main menu in English and Turkish', (tester) async {
+  testWidgets('home shows the main menu in English and Turkish', (
+    tester,
+  ) async {
     final app = testApp();
     await tester.pumpWidget(harness(app, const HomeScreen()));
     await tester.pump();
-    for (final t in ['New game', 'Daily Sudoku', 'Statistics', 'Settings', 'Premium']) {
+    for (final t in [
+      'New game',
+      'Daily Sudoku',
+      'Statistics',
+      'Settings',
+      'Premium',
+    ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
-    await tester.pumpWidget(harness(app, const HomeScreen(), locale: const Locale('tr')));
+    await tester.pumpWidget(
+      harness(app, const HomeScreen(), locale: const Locale('tr')),
+    );
     await tester.pump();
-    for (final t in ['Yeni oyun', 'Günlük Sudoku', 'İstatistikler', 'Ayarlar']) {
+    for (final t in [
+      'Yeni oyun',
+      'Günlük Sudoku',
+      'İstatistikler',
+      'Ayarlar',
+    ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
   });
 
-  testWidgets('enter, undo, redo, erase, notes and hint on the game screen', (tester) async {
+  testWidgets('enter, undo, redo, erase, notes and hint on the game screen', (
+    tester,
+  ) async {
     final (_, c) = await pumpGame(tester);
     final s = c.session;
     final cell = s.puzzle.givens.indexOf(0);
@@ -104,7 +134,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('wrong entry is counted and survives undo (D-08)', (tester) async {
+  testWidgets('wrong entry is counted and survives undo (D-08)', (
+    tester,
+  ) async {
     final (_, c) = await pumpGame(tester);
     final s = c.session;
     final cell = s.puzzle.givens.indexOf(0);
@@ -130,25 +162,30 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('completing the puzzle shows the success screen and records stats',
-      (tester) async {
-    final (app, c) = await pumpGame(tester);
-    final s = c.session;
-    final empties = [for (var i = 0; i < 81; i++) if (s.value(i) == 0) i];
-    for (final i in empties.take(empties.length - 1)) {
-      s.enterValue(i, s.puzzle.solution[i]);
-    }
-    final last = empties.last;
-    await tapCell(tester, last);
-    await tapKey(tester, 'pad-${s.puzzle.solution[last]}');
-    for (var k = 0; k < 10; k++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(s.status, GameStatus.completed);
-    expect(find.text('Well done!'), findsOneWidget);
-    expect(app.stats.level(Difficulty.easy).completed, 1);
-    await unmount(tester);
-  });
+  testWidgets(
+    'completing the puzzle shows the success screen and records stats',
+    (tester) async {
+      final (app, c) = await pumpGame(tester);
+      final s = c.session;
+      final empties = [
+        for (var i = 0; i < 81; i++)
+          if (s.value(i) == 0) i,
+      ];
+      for (final i in empties.take(empties.length - 1)) {
+        s.enterValue(i, s.puzzle.solution[i]);
+      }
+      final last = empties.last;
+      await tapCell(tester, last);
+      await tapKey(tester, 'pad-${s.puzzle.solution[last]}');
+      for (var k = 0; k < 10; k++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(s.status, GameStatus.completed);
+      expect(find.text('Well done!'), findsOneWidget);
+      expect(app.stats.level(Difficulty.easy).completed, 1);
+      await unmount(tester);
+    },
+  );
 
   testWidgets('game is autosaved and can be reopened', (tester) async {
     final (app, c) = await pumpGame(tester);

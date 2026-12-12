@@ -31,9 +31,10 @@ enum Difficulty {
   final int minGivens;
   final int maxGivens;
 
-  static Difficulty fromCode(String code) =>
-      values.firstWhere((d) => d.code == code,
-          orElse: () => throw ArgumentError.value(code, 'code'));
+  static Difficulty fromCode(String code) => values.firstWhere(
+    (d) => d.code == code,
+    orElse: () => throw ArgumentError.value(code, 'code'),
+  );
 }
 
 /// Thresholds (engine v3), calibrated on measured distributions; see

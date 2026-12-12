@@ -73,8 +73,8 @@ class Solver {
     var bestN = 10;
     for (var i = 0; i < cellCount; i++) {
       if (_g[i] != 0) continue;
-      final m = ~(_rows[rowOf[i]] | _cols[colOf[i]] | _boxes[boxOf[i]]) &
-          allDigits;
+      final m =
+          ~(_rows[rowOf[i]] | _cols[colOf[i]] | _boxes[boxOf[i]]) & allDigits;
       final n = popcount(m);
       if (n < bestN) {
         best = i;

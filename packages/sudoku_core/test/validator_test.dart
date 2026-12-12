@@ -22,21 +22,32 @@ void main() {
   });
 
   test('empty grid and too-few-clue grids have multiple solutions', () {
-    expect(v.validate(List<int>.filled(81, 0)).status, ValidationStatus.multiple);
+    expect(
+      v.validate(List<int>.filled(81, 0)).status,
+      ValidationStatus.multiple,
+    );
     final one = List<int>.filled(81, 0)..[40] = 5;
     expect(v.validate(one).status, ValidationStatus.multiple);
   });
 
   test('wrong length and bad values are rejected', () {
     expect(v.validate(const []).status, ValidationStatus.wrongLength);
-    expect(v.validate(List<int>.filled(80, 0)).status,
-        ValidationStatus.wrongLength);
-    expect(v.validate(List<int>.filled(82, 0)).status,
-        ValidationStatus.wrongLength);
-    expect(v.validate(List<int>.filled(81, 0)..[3] = 10).status,
-        ValidationStatus.badValue);
-    expect(v.validate(List<int>.filled(81, 0)..[3] = -1).status,
-        ValidationStatus.badValue);
+    expect(
+      v.validate(List<int>.filled(80, 0)).status,
+      ValidationStatus.wrongLength,
+    );
+    expect(
+      v.validate(List<int>.filled(82, 0)).status,
+      ValidationStatus.wrongLength,
+    );
+    expect(
+      v.validate(List<int>.filled(81, 0)..[3] = 10).status,
+      ValidationStatus.badValue,
+    );
+    expect(
+      v.validate(List<int>.filled(81, 0)..[3] = -1).status,
+      ValidationStatus.badValue,
+    );
   });
 
   test('row, column and box duplicates report the involved cells', () {
@@ -54,7 +65,8 @@ void main() {
     final r = v.validate(box);
     expect(r.status, ValidationStatus.conflict);
     expect(r.conflictCells, [0, 20]);
-    final full = parseGridStrict(classicSolution)..[0] = 3; // breaks a full grid
+    final full = parseGridStrict(classicSolution)
+      ..[0] = 3; // breaks a full grid
     expect(v.validate(full).status, ValidationStatus.conflict);
   });
 
@@ -69,8 +81,10 @@ void main() {
 
   test('hostile input is bounded by the node budget', () {
     const tight = PuzzleValidator(nodeLimit: 10);
-    expect(tight.validate(List<int>.filled(81, 0)).status,
-        ValidationStatus.budgetExceeded);
+    expect(
+      tight.validate(List<int>.filled(81, 0)).status,
+      ValidationStatus.budgetExceeded,
+    );
     expect(
       () => Solver().countSolutions(List<int>.filled(81, 0), nodeLimit: 10),
       throwsA(isA<SolverBudgetExceeded>()),
@@ -89,16 +103,23 @@ void main() {
   test('generator time limit aborts with timedOut metrics', () {
     final mon = InMemoryGenerationMonitor();
     expect(
-      () => Generator(timeLimit: Duration.zero, monitor: mon)
-          .generate(seed: 1, difficulty: Difficulty.master),
-      throwsA(isA<GenerationFailure>()
-          .having((f) => f.metrics.timedOut, 'timedOut', isTrue)),
+      () => Generator(
+        timeLimit: Duration.zero,
+        monitor: mon,
+      ).generate(seed: 1, difficulty: Difficulty.master),
+      throwsA(
+        isA<GenerationFailure>().having(
+          (f) => f.metrics.timedOut,
+          'timedOut',
+          isTrue,
+        ),
+      ),
     );
     expect(mon.summary()['master']!['timeouts'], 1);
     // A generous limit does not change the deterministic result.
-    final a = Generator(timeLimit: const Duration(minutes: 5))
-        .generate(seed: 5, difficulty: Difficulty.hard)
-        .puzzle;
+    final a = Generator(
+      timeLimit: const Duration(minutes: 5),
+    ).generate(seed: 5, difficulty: Difficulty.hard).puzzle;
     final b = Generator().generate(seed: 5, difficulty: Difficulty.hard).puzzle;
     expect(a.id, b.id);
   });

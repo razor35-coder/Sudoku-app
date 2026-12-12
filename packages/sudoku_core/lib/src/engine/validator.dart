@@ -29,8 +29,11 @@ enum ValidationStatus {
 }
 
 class ValidationResult {
-  const ValidationResult(this.status,
-      {this.conflictCells = const [], this.solution});
+  const ValidationResult(
+    this.status, {
+    this.conflictCells = const [],
+    this.solution,
+  });
 
   final ValidationStatus status;
 
@@ -76,16 +79,20 @@ class PuzzleValidator {
       }
     }
     if (conflicts.isNotEmpty) {
-      return ValidationResult(ValidationStatus.conflict,
-          conflictCells: conflicts.toList()..sort());
+      return ValidationResult(
+        ValidationStatus.conflict,
+        conflictCells: conflicts.toList()..sort(),
+      );
     }
     final solver = Solver();
     try {
       final n = solver.countSolutions(grid, nodeLimit: nodeLimit);
       if (n == 0) return const ValidationResult(ValidationStatus.unsolvable);
       if (n > 1) return const ValidationResult(ValidationStatus.multiple);
-      return ValidationResult(ValidationStatus.unique,
-          solution: solver.solve(grid, nodeLimit: nodeLimit));
+      return ValidationResult(
+        ValidationStatus.unique,
+        solution: solver.solve(grid, nodeLimit: nodeLimit),
+      );
     } on SolverBudgetExceeded {
       return const ValidationResult(ValidationStatus.budgetExceeded);
     }

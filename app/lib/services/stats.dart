@@ -26,16 +26,22 @@ class LevelStats {
   double? get winRate => played == 0 ? null : completed / played;
 
   LevelStats operator +(LevelStats o) => LevelStats(
-        played: played + o.played,
-        completed: completed + o.completed,
-        totalMs: totalMs + o.totalMs,
-        bestMs: bestMs == null
-            ? o.bestMs
-            : (o.bestMs == null ? bestMs : (bestMs! < o.bestMs! ? bestMs : o.bestMs)),
-      );
+    played: played + o.played,
+    completed: completed + o.completed,
+    totalMs: totalMs + o.totalMs,
+    bestMs: bestMs == null
+        ? o.bestMs
+        : (o.bestMs == null
+              ? bestMs
+              : (bestMs! < o.bestMs! ? bestMs : o.bestMs)),
+  );
 
-  Map<String, Object?> toJson() =>
-      {'played': played, 'completed': completed, 'totalMs': totalMs, 'bestMs': bestMs};
+  Map<String, Object?> toJson() => {
+    'played': played,
+    'completed': completed,
+    'totalMs': totalMs,
+    'bestMs': bestMs,
+  };
 
   static LevelStats fromJson(Object? j) {
     if (j is! Map<dynamic, dynamic>) return const LevelStats();
@@ -86,8 +92,7 @@ class Stats {
     var run = 0;
     DateTime? prev;
     for (final d in days) {
-      run = (prev != null &&
-              DateTime(prev.year, prev.month, prev.day + 1) == d)
+      run = (prev != null && DateTime(prev.year, prev.month, prev.day + 1) == d)
           ? run + 1
           : 1;
       if (run > best) best = run;
@@ -101,31 +106,37 @@ class Stats {
 
   Stats recordStarted(Difficulty d) {
     final s = level(d);
-    return _withLevel(d, LevelStats(
-      played: s.played + 1,
-      completed: s.completed,
-      totalMs: s.totalMs,
-      bestMs: s.bestMs,
-    ));
+    return _withLevel(
+      d,
+      LevelStats(
+        played: s.played + 1,
+        completed: s.completed,
+        totalMs: s.totalMs,
+        bestMs: s.bestMs,
+      ),
+    );
   }
 
   Stats recordCompleted(Difficulty d, Duration time, {String? dailyDay}) {
     final s = level(d);
     final ms = time.inMilliseconds;
-    final next = _withLevel(d, LevelStats(
-      played: s.played,
-      completed: s.completed + 1,
-      totalMs: s.totalMs + ms,
-      bestMs: s.bestMs == null || ms < s.bestMs! ? ms : s.bestMs,
-    ));
+    final next = _withLevel(
+      d,
+      LevelStats(
+        played: s.played,
+        completed: s.completed + 1,
+        totalMs: s.totalMs + ms,
+        bestMs: s.bestMs == null || ms < s.bestMs! ? ms : s.bestMs,
+      ),
+    );
     if (dailyDay == null) return next;
     return Stats(levels: next.levels, dailyDates: {...dailyDates, dailyDay});
   }
 
   Map<String, Object?> toJson() => {
-        'levels': {for (final e in levels.entries) e.key.name: e.value.toJson()},
-        'daily': (dailyDates.toList()..sort()),
-      };
+    'levels': {for (final e in levels.entries) e.key.name: e.value.toJson()},
+    'daily': (dailyDates.toList()..sort()),
+  };
 
   static Stats fromJson(Object? j) {
     if (j is! Map<dynamic, dynamic>) return const Stats();

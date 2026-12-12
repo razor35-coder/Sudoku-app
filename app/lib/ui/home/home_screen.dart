@@ -16,7 +16,8 @@ import '../settings/settings_screen.dart';
 import '../stats/stats_screen.dart';
 
 /// Route observer so the home screen refreshes when the player comes back.
-final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -60,19 +61,27 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(s.chooseDifficulty, style: Theme.of(ctx).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            for (final level in Difficulty.values)
-              ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                title: Text(s.difficulty(level)),
-                trailing: app.games.hasUnfinished(GameSlot.level(level))
-                    ? Icon(Icons.history_rounded, color: ctx.boardColors.note)
-                    : null,
-                onTap: () => Navigator.pop(ctx, level),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                s.chooseDifficulty,
+                style: Theme.of(ctx).textTheme.titleLarge,
               ),
-          ]),
+              const SizedBox(height: 12),
+              for (final level in Difficulty.values)
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  title: Text(s.difficulty(level)),
+                  trailing: app.games.hasUnfinished(GameSlot.level(level))
+                      ? Icon(Icons.history_rounded, color: ctx.boardColors.note)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, level),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -84,8 +93,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         builder: (ctx) => AlertDialog(
           content: Text(s.confirmNewGame),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.start)),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.start),
+            ),
           ],
         ),
       );
@@ -119,12 +134,20 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
               children: [
-                Text(AppConfig.appName, style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -1,
-                )),
+                Text(
+                  AppConfig.appName,
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -1,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(s.tagline, style: theme.textTheme.bodyLarge?.copyWith(color: colors.note)),
+                Text(
+                  s.tagline,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colors.note,
+                  ),
+                ),
                 const SizedBox(height: 32),
                 if (last != null) ...[
                   _ContinueCard(
@@ -138,46 +161,72 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   ),
                   const SizedBox(height: 12),
                 ],
-                FilledButton(onPressed: () => _newGame(app), child: Text(s.newGame)),
+                FilledButton(
+                  onPressed: () => _newGame(app),
+                  child: Text(s.newGame),
+                ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => _daily(app),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(s.daily),
-                    const SizedBox(width: 8),
-                    if (app.dailyDoneToday)
-                      Icon(Icons.check_circle_rounded, size: 18, color: theme.colorScheme.primary),
-                  ]),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(s.daily),
+                      const SizedBox(width: 8),
+                      if (app.dailyDoneToday)
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   app.dailyDoneToday
                       ? s.dailyDone
-                      : s.dailyFor('${dayKey(today)} · ${s.difficulty(dailyLevel)}'),
+                      : s.dailyFor(
+                          '${dayKey(today)} · ${s.difficulty(dailyLevel)}',
+                        ),
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.note),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.note,
+                  ),
                 ),
                 const SizedBox(height: 28),
                 _MenuTile(
                   icon: Icons.insights_outlined,
                   label: s.statistics,
                   onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const StatsScreen())),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const StatsScreen(),
+                    ),
+                  ),
                 ),
                 _MenuTile(
                   icon: Icons.tune_rounded,
                   label: s.settings,
                   onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SettingsScreen(),
+                    ),
+                  ),
                 ),
                 _MenuTile(
                   icon: Icons.workspace_premium_outlined,
                   label: s.premium,
                   trailing: app.premium.isPremium
-                      ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                      ? Icon(
+                          Icons.check_rounded,
+                          color: theme.colorScheme.primary,
+                        )
                       : null,
                   onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const PremiumScreen())),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PremiumScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -212,20 +261,34 @@ class _ContinueCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text(label, style: theme.textTheme.titleMedium)),
-              Icon(Icons.arrow_forward_rounded, color: theme.colorScheme.primary),
-            ]),
-            const SizedBox(height: 4),
-            Text('$title · $subtitle',
-                style: theme.textTheme.bodyMedium?.copyWith(color: context.boardColors.note)),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: progress, minHeight: 6),
-            ),
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(label, style: theme.textTheme.titleMedium),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$title · $subtitle',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: context.boardColors.note,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(value: progress, minHeight: 6),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -233,7 +296,12 @@ class _ContinueCard extends StatelessWidget {
 }
 
 class _MenuTile extends StatelessWidget {
-  const _MenuTile({required this.icon, required this.label, required this.onTap, this.trailing});
+  const _MenuTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.trailing,
+  });
 
   final IconData icon;
   final String label;

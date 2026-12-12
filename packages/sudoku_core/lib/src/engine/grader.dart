@@ -90,7 +90,8 @@ Grade grade(
       for (final e in step.eliminations) {
         if (solution[e.cell] == e.digit) {
           throw GraderInvariantError(
-              '${step.technique.name} eliminated solution $e');
+            '${step.technique.name} eliminated solution $e',
+          );
         }
       }
     }
@@ -100,7 +101,8 @@ Grade grade(
     g.counts[t] = (g.counts[t] ?? 0) + 1;
     g.score += t.score;
     final h = g.hardest;
-    if (t.tier > g.maxTier || (t.tier == g.maxTier && h != null && t.score > h.score)) {
+    if (t.tier > g.maxTier ||
+        (t.tier == g.maxTier && h != null && t.score > h.score)) {
       g.maxTier = t.tier;
       g.hardest = t;
     }

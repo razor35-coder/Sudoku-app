@@ -68,8 +68,8 @@ class SolveStep {
     CellDigit p, {
     this.pattern = const [],
     this.unit,
-  })  : placement = p,
-        eliminations = const [];
+  }) : placement = p,
+       eliminations = const [];
 
   const SolveStep.eliminate(
     this.technique,

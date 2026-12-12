@@ -59,8 +59,10 @@ void main() {
         final att = r.nextInt(400);
         final a = Rng.forAttempt(s, att + 1);
         final b = Rng.forAttempt((s + 0x9E3779B9) & 0xFFFFFFFF, att);
-        expect([a.nextUint32(), a.nextUint32()],
-            isNot([b.nextUint32(), b.nextUint32()]));
+        expect([
+          a.nextUint32(),
+          a.nextUint32(),
+        ], isNot([b.nextUint32(), b.nextUint32()]));
         expect(states.add(Rng.forAttempt(s, att).state.join(',')), isTrue);
       }
     });
@@ -134,7 +136,10 @@ void main() {
 
   group('grader', () {
     test('classic puzzle is singles-only', () {
-      final g = grade(parseGridStrict(classic), solution: parseGridStrict(classicSolution));
+      final g = grade(
+        parseGridStrict(classic),
+        solution: parseGridStrict(classicSolution),
+      );
       expect(g.solved, isTrue);
       expect(g.maxTier, 0);
       expect(g.score, 204);
@@ -161,8 +166,11 @@ void main() {
       expect(step.eliminations, hasLength(20));
       expect(step.eliminations.map((e) => e.cell).toSet(), {0, 1, 2, 3});
       expect(step.eliminations.map((e) => e.digit).toSet(), {5, 6, 7, 8, 9});
-      expect(nextStep(b)!.technique, Technique.hiddenQuad,
-          reason: 'no easier technique applies');
+      expect(
+        nextStep(b)!.technique,
+        Technique.hiddenQuad,
+        reason: 'no easier technique applies',
+      );
     });
 
     test('jellyfish finder on constructed candidates', () {
@@ -178,8 +186,10 @@ void main() {
       expect(step.technique, Technique.jellyfish);
       expect(step.eliminations, hasLength(20));
       expect(step.eliminations.every((e) => e.digit == 1), isTrue);
-      expect(step.eliminations.every((e) => e.cell ~/ 9 >= 4 && e.cell % 9 < 4),
-          isTrue);
+      expect(
+        step.eliminations.every((e) => e.cell ~/ 9 >= 4 && e.cell % 9 < 4),
+        isTrue,
+      );
     });
 
     test('maxTier caps the technique set', () {

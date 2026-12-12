@@ -11,8 +11,9 @@ class FakeClock {
 
 /// A real engine-generated puzzle, so saved sessions pass the full
 /// integrity verification in Puzzle.fromJson (re-grade, uniqueness, ID).
-final Puzzle basePuzzle =
-    Generator().generate(seed: 2026, difficulty: Difficulty.easy).puzzle;
+final Puzzle basePuzzle = Generator()
+    .generate(seed: 2026, difficulty: Difficulty.easy)
+    .puzzle;
 
 Puzzle classicPuzzle() => basePuzzle;
 
@@ -67,18 +68,29 @@ void main() {
     expect(s.isWrong(c), isTrue);
     expect(s.conflicts(), containsAll([c, p]));
 
-    expect(s.enterValue(empties[1], wrongDigit(empties[1])), EntryResult.mistake);
-    expect(s.enterValue(empties[2], wrongDigit(empties[2])), EntryResult.failed);
+    expect(
+      s.enterValue(empties[1], wrongDigit(empties[1])),
+      EntryResult.mistake,
+    );
+    expect(
+      s.enterValue(empties[2], wrongDigit(empties[2])),
+      EntryResult.failed,
+    );
     expect(s.status, GameStatus.failed);
     expect(s.enterValue(empties[3], sol[empties[3]]), EntryResult.ignored);
   });
 
   test('unlimited mistakes when limit is null', () {
-    final t = GameSession(classicPuzzle(),
-        settings: const GameSettings(mistakeLimit: null), clock: clock.call);
+    final t = GameSession(
+      classicPuzzle(),
+      settings: const GameSettings(mistakeLimit: null),
+      clock: clock.call,
+    );
     for (var k = 0; k < 10; k++) {
-      expect(t.enterValue(empties[k], wrongDigit(empties[k])),
-          EntryResult.mistake);
+      expect(
+        t.enterValue(empties[k], wrongDigit(empties[k])),
+        EntryResult.mistake,
+      );
     }
     expect(t.status, GameStatus.playing);
   });
@@ -90,17 +102,20 @@ void main() {
     expect(s.value(c), 0);
   });
 
-  test('notes toggle, are blocked on filled cells, and auto-remove on placement', () {
-    final c = empties.first;
-    final peer = emptyPeer(c);
-    expect(s.toggleNote(peer, sol[c]), isTrue);
-    expect(s.hasNote(peer, sol[c]), isTrue);
-    s.enterValue(c, sol[c]);
-    expect(s.hasNote(peer, sol[c]), isFalse, reason: 'auto-removed');
-    expect(s.toggleNote(c, 1), isFalse, reason: 'cell has a value');
-    s.undo();
-    expect(s.hasNote(peer, sol[c]), isTrue, reason: 'undo restores notes');
-  });
+  test(
+    'notes toggle, are blocked on filled cells, and auto-remove on placement',
+    () {
+      final c = empties.first;
+      final peer = emptyPeer(c);
+      expect(s.toggleNote(peer, sol[c]), isTrue);
+      expect(s.hasNote(peer, sol[c]), isTrue);
+      s.enterValue(c, sol[c]);
+      expect(s.hasNote(peer, sol[c]), isFalse, reason: 'auto-removed');
+      expect(s.toggleNote(c, 1), isFalse, reason: 'cell has a value');
+      s.undo();
+      expect(s.hasNote(peer, sol[c]), isTrue, reason: 'undo restores notes');
+    },
+  );
 
   test('auto notes match candidates and are one undo step', () {
     expect(s.fillAutoNotes(), isTrue);
@@ -156,8 +171,11 @@ void main() {
     s.pause();
     clock.advance(const Duration(minutes: 10));
     expect(s.elapsed, const Duration(seconds: 30));
-    expect(s.enterValue(empties.first, sol[empties.first]), EntryResult.ignored,
-        reason: 'no input while paused');
+    expect(
+      s.enterValue(empties.first, sol[empties.first]),
+      EntryResult.ignored,
+      reason: 'no input while paused',
+    );
     s.resume();
     clock.advance(const Duration(seconds: 15));
     expect(s.elapsed, const Duration(seconds: 45));
@@ -174,35 +192,38 @@ void main() {
     expect(s.canUndo, isFalse);
   });
 
-  test('persistence round-trip restores board, history and stores as paused', () {
-    final a = empties[0];
-    s.fillAutoNotes();
-    s.enterValue(a, sol[a]);
-    s.enterValue(empties[1], wrongDigit(empties[1]));
-    s.select(a);
-    clock.advance(const Duration(seconds: 90));
+  test(
+    'persistence round-trip restores board, history and stores as paused',
+    () {
+      final a = empties[0];
+      s.fillAutoNotes();
+      s.enterValue(a, sol[a]);
+      s.enterValue(empties[1], wrongDigit(empties[1]));
+      s.select(a);
+      clock.advance(const Duration(seconds: 90));
 
-    final json = jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>;
-    final r = GameSession.fromJson(json, clock: clock.call);
+      final json = jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>;
+      final r = GameSession.fromJson(json, clock: clock.call);
 
-    expect(r.puzzle, s.puzzle);
-    expect(r.values, s.values);
-    for (var i = 0; i < 81; i++) {
-      expect(r.notesMask(i), s.notesMask(i));
-    }
-    expect(r.mistakes, 1);
-    expect(r.status, GameStatus.paused);
-    expect(r.elapsed, const Duration(seconds: 90));
-    expect(r.selectedCell, a);
+      expect(r.puzzle, s.puzzle);
+      expect(r.values, s.values);
+      for (var i = 0; i < 81; i++) {
+        expect(r.notesMask(i), s.notesMask(i));
+      }
+      expect(r.mistakes, 1);
+      expect(r.status, GameStatus.paused);
+      expect(r.elapsed, const Duration(seconds: 90));
+      expect(r.selectedCell, a);
 
-    r.resume();
-    expect(r.undo(), isTrue);
-    expect(r.value(empties[1]), 0);
-    expect(r.undo(), isTrue);
-    expect(r.value(a), 0);
-    expect(r.undo(), isTrue);
-    expect(r.notesMask(empties[2]), 0);
-  });
+      r.resume();
+      expect(r.undo(), isTrue);
+      expect(r.value(empties[1]), 0);
+      expect(r.undo(), isTrue);
+      expect(r.value(a), 0);
+      expect(r.undo(), isTrue);
+      expect(r.notesMask(empties[2]), 0);
+    },
+  );
 
   test('corrupt save is rejected', () {
     final json = s.toJson();
@@ -229,8 +250,11 @@ void main() {
       expect(s.snapshot().sameBoard(before), isFalse);
       s.select(empties.last); // selection change is not a command
       s.undo();
-      expect(s.snapshot().sameBoard(before), isTrue,
-          reason: 'values + all notes + selection restored');
+      expect(
+        s.snapshot().sameBoard(before),
+        isTrue,
+        reason: 'values + all notes + selection restored',
+      );
     });
 
     test('mistake counter is monotonic across undo (anti-exploit)', () {
@@ -245,9 +269,11 @@ void main() {
     test('randomized action sequences: undo-all/redo-all/persistence', () {
       for (var seed = 1; seed <= 25; seed++) {
         final r = Rng(seed);
-        final t = GameSession(classicPuzzle(),
-            settings: const GameSettings(mistakeLimit: null),
-            clock: clock.call);
+        final t = GameSession(
+          classicPuzzle(),
+          settings: const GameSettings(mistakeLimit: null),
+          clock: clock.call,
+        );
         final initial = t.snapshot();
         final history = <GameSnapshot>[initial];
         for (var step = 0; step < 300 && t.isActive; step++) {
@@ -262,7 +288,10 @@ void main() {
               changed = false;
             case 1:
             case 2:
-              final res = t.enterValue(cell, r.nextInt(3) == 0 ? sol[cell] : digit);
+              final res = t.enterValue(
+                cell,
+                r.nextInt(3) == 0 ? sol[cell] : digit,
+              );
               changed = res != EntryResult.ignored;
               if (t.isGiven(cell)) expect(res, EntryResult.ignored);
             case 3:
@@ -270,15 +299,23 @@ void main() {
             case 4:
               changed = t.erase(cell);
             case 5:
-              changed = r.nextInt(4) == 0 ? t.fillAutoNotes() : t.clearAllNotes();
+              changed = r.nextInt(4) == 0
+                  ? t.fillAutoNotes()
+                  : t.clearAllNotes();
             default:
               if (t.canUndo) {
                 t.undo();
                 history.removeLast();
-                expect(t.snapshot().values, history.last.values,
-                    reason: 'seed $seed step $step undo values');
-                expect(t.snapshot().notes, history.last.notes,
-                    reason: 'seed $seed step $step undo notes');
+                expect(
+                  t.snapshot().values,
+                  history.last.values,
+                  reason: 'seed $seed step $step undo values',
+                );
+                expect(
+                  t.snapshot().notes,
+                  history.last.notes,
+                  reason: 'seed $seed step $step undo notes',
+                );
               }
               continue;
           }
@@ -299,8 +336,9 @@ void main() {
           }
           if (step % 37 == 0 && t.isActive) {
             final restored = GameSession.fromJson(
-                jsonDecode(jsonEncode(t.toJson())) as Map<String, dynamic>,
-                clock: clock.call);
+              jsonDecode(jsonEncode(t.toJson())) as Map<String, dynamic>,
+              clock: clock.call,
+            );
             expect(restored.snapshot().values, t.snapshot().values);
             expect(restored.snapshot().notes, t.snapshot().notes);
             expect(restored.mistakes, t.mistakes);
@@ -308,8 +346,10 @@ void main() {
             restored.resume();
             expect(restored.canUndo, t.canUndo);
             expect(restored.canRedo, t.canRedo);
-            expect((restored.toJson()['undo']! as List<Object?>).length,
-                (t.toJson()['undo']! as List<Object?>).length);
+            expect(
+              (restored.toJson()['undo']! as List<Object?>).length,
+              (t.toJson()['undo']! as List<Object?>).length,
+            );
           }
         }
         if (!t.isActive) continue; // completed by chance: history frozen
@@ -319,8 +359,11 @@ void main() {
         while (t.undo()) {
           undos++;
         }
-        expect(t.snapshot().values, initial.values,
-            reason: 'seed $seed: undo-all returns to the start');
+        expect(
+          t.snapshot().values,
+          initial.values,
+          reason: 'seed $seed: undo-all returns to the start',
+        );
         expect(t.snapshot().notes, initial.notes);
         while (t.redo()) {
           undos--;
@@ -333,20 +376,23 @@ void main() {
   });
 
   group('invalid moves and completion', () {
-    test('invalid digits and cells throw; actions after completion are ignored', () {
-      expect(() => s.enterValue(empties.first, 10), throwsRangeError);
-      expect(() => s.toggleNote(empties.first, 0), throwsRangeError);
-      expect(() => s.select(-1), throwsRangeError);
-      for (final i in empties) {
-        s.enterValue(i, sol[i]);
-      }
-      expect(s.status, GameStatus.completed);
-      expect(s.enterValue(empties.first, 1), EntryResult.ignored);
-      expect(s.erase(empties.first), isFalse);
-      expect(s.fillAutoNotes(), isFalse);
-      expect(s.undo(), isFalse);
-      expect(s.requestHint(), isNull);
-    });
+    test(
+      'invalid digits and cells throw; actions after completion are ignored',
+      () {
+        expect(() => s.enterValue(empties.first, 10), throwsRangeError);
+        expect(() => s.toggleNote(empties.first, 0), throwsRangeError);
+        expect(() => s.select(-1), throwsRangeError);
+        for (final i in empties) {
+          s.enterValue(i, sol[i]);
+        }
+        expect(s.status, GameStatus.completed);
+        expect(s.enterValue(empties.first, 1), EntryResult.ignored);
+        expect(s.erase(empties.first), isFalse);
+        expect(s.fillAutoNotes(), isFalse);
+        expect(s.undo(), isFalse);
+        expect(s.requestHint(), isNull);
+      },
+    );
 
     test('completion is detected after correcting a wrong final entry', () {
       for (final i in empties.take(empties.length - 1)) {
@@ -359,34 +405,43 @@ void main() {
       expect(s.status, GameStatus.completed);
     });
 
-    test('a save claiming "playing" is restored paused (timer never runs while closed)', () {
-      final j = s.toJson()..['status'] = 'playing';
-      final r = GameSession.fromJson(j, clock: clock.call);
-      expect(r.status, GameStatus.paused);
-    });
+    test(
+      'a save claiming "playing" is restored paused (timer never runs while closed)',
+      () {
+        final j = s.toJson()..['status'] = 'playing';
+        final r = GameSession.fromJson(j, clock: clock.call);
+        expect(r.status, GameStatus.paused);
+      },
+    );
 
-    test('timer persists across save/restore and keeps counting after resume', () {
-      clock.advance(const Duration(seconds: 40));
-      final saved = jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>;
-      clock.advance(const Duration(hours: 3)); // app closed
-      final r = GameSession.fromJson(saved, clock: clock.call);
-      expect(r.elapsed, const Duration(seconds: 40));
-      r.resume();
-      clock.advance(const Duration(seconds: 20));
-      expect(r.elapsed, const Duration(seconds: 60));
-      r.pause();
-      final again = GameSession.fromJson(
+    test(
+      'timer persists across save/restore and keeps counting after resume',
+      () {
+        clock.advance(const Duration(seconds: 40));
+        final saved =
+            jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>;
+        clock.advance(const Duration(hours: 3)); // app closed
+        final r = GameSession.fromJson(saved, clock: clock.call);
+        expect(r.elapsed, const Duration(seconds: 40));
+        r.resume();
+        clock.advance(const Duration(seconds: 20));
+        expect(r.elapsed, const Duration(seconds: 60));
+        r.pause();
+        final again = GameSession.fromJson(
           jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>,
-          clock: clock.call);
-      expect(again.elapsed, const Duration(seconds: 60));
-    });
+          clock: clock.call,
+        );
+        expect(again.elapsed, const Duration(seconds: 60));
+      },
+    );
 
     test('restored completed game stays completed and read-only', () {
       for (final i in empties) {
         s.enterValue(i, sol[i]);
       }
       final r = GameSession.fromJson(
-          jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+      );
       expect(r.status, GameStatus.completed);
       expect(r.enterValue(empties.first, 1), EntryResult.ignored);
     });
@@ -431,62 +486,73 @@ void main() {
       expect(s.mistakes, 1);
     });
 
-    test('hint -> undo: hint counter unchanged; undo/redo never count hints', () {
-      final c = empties.first;
-      s.enterValue(c, sol[c]);
-      expect(s.requestHint(), isNotNull);
-      expect(s.hintsUsed, 1);
-      expect(s.undo(), isTrue);
-      expect(s.hintsUsed, 1);
-      expect(s.redo(), isTrue);
-      expect(s.hintsUsed, 1);
-    });
+    test(
+      'hint -> undo: hint counter unchanged; undo/redo never count hints',
+      () {
+        final c = empties.first;
+        s.enterValue(c, sol[c]);
+        expect(s.requestHint(), isNotNull);
+        expect(s.hintsUsed, 1);
+        expect(s.undo(), isTrue);
+        expect(s.hintsUsed, 1);
+        expect(s.redo(), isTrue);
+        expect(s.hintsUsed, 1);
+      },
+    );
 
-    test('undo -> redo restores the exact snapshot (board, selection, counters)',
-        () {
-      s.fillAutoNotes();
-      final c = empties[4];
-      s.select(c);
-      s.enterValue(c, wrongDigit(c)); // auto-removes notes in peers too
-      s.requestHint();
-      final after = s.snapshot();
-      expect(s.undo(), isTrue);
-      expect(s.snapshot() == after, isFalse);
-      expect(s.redo(), isTrue);
-      expect(s.snapshot(), after, reason: 'values, notes, selection, counters');
-    });
+    test(
+      'undo -> redo restores the exact snapshot (board, selection, counters)',
+      () {
+        s.fillAutoNotes();
+        final c = empties[4];
+        s.select(c);
+        s.enterValue(c, wrongDigit(c)); // auto-removes notes in peers too
+        s.requestHint();
+        final after = s.snapshot();
+        expect(s.undo(), isTrue);
+        expect(s.snapshot() == after, isFalse);
+        expect(s.redo(), isTrue);
+        expect(
+          s.snapshot(),
+          after,
+          reason: 'values, notes, selection, counters',
+        );
+      },
+    );
 
-    test('save -> reopen: counters and board load exactly; undo still exact',
-        () {
-      s.fillAutoNotes();
-      final a = empties[0];
-      final b = empties[1];
-      s.select(a);
-      s.enterValue(a, sol[a]);
-      s.enterValue(b, wrongDigit(b));
-      s.requestHint();
-      s.requestHint();
-      s.toggleNote(empties[2], 1);
-      final before = s.snapshot();
+    test(
+      'save -> reopen: counters and board load exactly; undo still exact',
+      () {
+        s.fillAutoNotes();
+        final a = empties[0];
+        final b = empties[1];
+        s.select(a);
+        s.enterValue(a, sol[a]);
+        s.enterValue(b, wrongDigit(b));
+        s.requestHint();
+        s.requestHint();
+        s.toggleNote(empties[2], 1);
+        final before = s.snapshot();
 
-      final saved = jsonEncode(s.toJson());
-      final r = GameSession.fromJson(
-        jsonDecode(saved) as Map<String, dynamic>,
-        clock: clock.call,
-      );
-      expect(r.status, GameStatus.paused);
-      r.resume();
-      expect(r.snapshot(), before);
-      expect(r.mistakes, 1);
-      expect(r.hintsUsed, 2);
+        final saved = jsonEncode(s.toJson());
+        final r = GameSession.fromJson(
+          jsonDecode(saved) as Map<String, dynamic>,
+          clock: clock.call,
+        );
+        expect(r.status, GameStatus.paused);
+        r.resume();
+        expect(r.snapshot(), before);
+        expect(r.mistakes, 1);
+        expect(r.hintsUsed, 2);
 
-      expect(r.undo(), isTrue); // undo the note toggle
-      expect(r.undo(), isTrue); // undo the wrong entry
-      expect(r.value(b), 0);
-      expect(r.mistakes, 1);
-      expect(r.hintsUsed, 2);
-      expect(r.redo(), isTrue);
-      expect(r.mistakes, 1);
-    });
+        expect(r.undo(), isTrue); // undo the note toggle
+        expect(r.undo(), isTrue); // undo the wrong entry
+        expect(r.value(b), 0);
+        expect(r.mistakes, 1);
+        expect(r.hintsUsed, 2);
+        expect(r.redo(), isTrue);
+        expect(r.mistakes, 1);
+      },
+    );
   });
 }

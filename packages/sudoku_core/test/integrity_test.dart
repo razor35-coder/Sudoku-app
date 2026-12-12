@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'package:sudoku_core/sudoku_core.dart';
 import 'package:test/test.dart';
 
-final Puzzle easy =
-    Generator().generate(seed: 2026, difficulty: Difficulty.easy).puzzle;
+final Puzzle easy = Generator()
+    .generate(seed: 2026, difficulty: Difficulty.easy)
+    .puzzle;
 
 Map<String, Object?> puzzleJson() =>
     jsonDecode(jsonEncode(easy.toJson())) as Map<String, Object?>;
@@ -24,21 +25,27 @@ void main() {
     });
 
     test('rejects wrong length', () {
-      expect(() => parseGridStrict(canonical.substring(1)), throwsFormatException);
+      expect(
+        () => parseGridStrict(canonical.substring(1)),
+        throwsFormatException,
+      );
       expect(() => parseGridStrict('$canonical.'), throwsFormatException);
       expect(() => parseGridStrict(''), throwsFormatException);
     });
 
     test('rejects 0, separators, whitespace and other characters', () {
       for (final bad in ['0', ' ', '|', '-', '+', 'a', 'x', '\n', '١', '#']) {
-        expect(() => parseGridStrict(replaceAt(canonical, 40, bad)),
-            throwsFormatException,
-            reason: 'character "$bad" must be rejected');
+        expect(
+          () => parseGridStrict(replaceAt(canonical, 40, bad)),
+          throwsFormatException,
+          reason: 'character "$bad" must be rejected',
+        );
       }
     });
 
     test('never normalizes: a separator does not shift cells', () {
-      final shifted = '${canonical.substring(0, 9)}|${canonical.substring(9, 80)}';
+      final shifted =
+          '${canonical.substring(0, 9)}|${canonical.substring(9, 80)}';
       expect(shifted.length, 81);
       expect(() => parseGridStrict(shifted), throwsFormatException);
     });
@@ -48,22 +55,33 @@ void main() {
     test('accepts layout characters and alternative empty markers', () {
       final rows = [
         for (var r = 0; r < 9; r++)
-          formatGrid(easy.givens.sublist(r * 9, r * 9 + 9)).replaceAll('.', '0'),
+          formatGrid(
+            easy.givens.sublist(r * 9, r * 9 + 9),
+          ).replaceAll('.', '0'),
       ];
       final pretty = rows
-          .map((r) => '${r.substring(0, 3)} | ${r.substring(3, 6)} | '
-              '${r.substring(6)}')
+          .map(
+            (r) =>
+                '${r.substring(0, 3)} | ${r.substring(3, 6)} | '
+                '${r.substring(6)}',
+          )
           .join('\n------+-------+------\n');
       expect(parseGridLenient(pretty), easy.givens);
-      expect(parseGridLenient(formatGrid(easy.givens).replaceAll('.', '_')),
-          easy.givens);
+      expect(
+        parseGridLenient(formatGrid(easy.givens).replaceAll('.', '_')),
+        easy.givens,
+      );
     });
 
     test('still rejects unknown characters and wrong cell counts', () {
-      expect(() => parseGridLenient('${formatGrid(easy.givens)}x'),
-          throwsFormatException);
-      expect(() => parseGridLenient(formatGrid(easy.givens).substring(3)),
-          throwsFormatException);
+      expect(
+        () => parseGridLenient('${formatGrid(easy.givens)}x'),
+        throwsFormatException,
+      );
+      expect(
+        () => parseGridLenient(formatGrid(easy.givens).substring(3)),
+        throwsFormatException,
+      );
     });
   });
 
@@ -74,16 +92,15 @@ void main() {
       int score = 0,
       int seed = 0,
       int version = engineVersion,
-    }) =>
-        Puzzle(
-          givens: givens ?? easy.givens,
-          solution: solution ?? easy.solution,
-          difficulty: Difficulty.easy,
-          score: score,
-          hardest: null,
-          seed: seed,
-          version: version,
-        );
+    }) => Puzzle(
+      givens: givens ?? easy.givens,
+      solution: solution ?? easy.solution,
+      difficulty: Difficulty.easy,
+      score: score,
+      hardest: null,
+      seed: seed,
+      version: version,
+    );
 
     test('valid data is accepted', () {
       expect(make().id, easy.id);
@@ -95,12 +112,18 @@ void main() {
     });
 
     test('values out of range', () {
-      expect(() => make(givens: List.of(easy.givens)..[0] = 10),
-          throwsArgumentError);
-      expect(() => make(givens: List.of(easy.givens)..[0] = -1),
-          throwsArgumentError);
-      expect(() => make(solution: List.of(easy.solution)..[0] = 0),
-          throwsArgumentError);
+      expect(
+        () => make(givens: List.of(easy.givens)..[0] = 10),
+        throwsArgumentError,
+      );
+      expect(
+        () => make(givens: List.of(easy.givens)..[0] = -1),
+        throwsArgumentError,
+      );
+      expect(
+        () => make(solution: List.of(easy.solution)..[0] = 0),
+        throwsArgumentError,
+      );
     });
 
     test('invalid solution grids', () {
@@ -110,11 +133,15 @@ void main() {
       swapped[0] = swapped[4];
       swapped[4] = t;
       expect(isCompleteValidSolution(swapped), isFalse);
-      expect(() => make(solution: swapped, givens: List.filled(81, 0)),
-          throwsArgumentError);
+      expect(
+        () => make(solution: swapped, givens: List.filled(81, 0)),
+        throwsArgumentError,
+      );
       final dup = List.of(easy.solution)..[1] = easy.solution[0];
-      expect(() => make(solution: dup, givens: List.filled(81, 0)),
-          throwsArgumentError);
+      expect(
+        () => make(solution: dup, givens: List.filled(81, 0)),
+        throwsArgumentError,
+      );
     });
 
     test('givens that contradict the solution', () {
@@ -138,7 +165,8 @@ void main() {
       for (final d in Difficulty.values) {
         final p = Generator().generate(seed: 31, difficulty: d).puzzle;
         final q = Puzzle.fromJson(
-            jsonDecode(jsonEncode(p.toJson())) as Map<String, Object?>);
+          jsonDecode(jsonEncode(p.toJson())) as Map<String, Object?>,
+        );
         expect(q.id, p.id);
         expect(q.difficulty, d);
         expect(q.score, p.score);
@@ -155,9 +183,16 @@ void main() {
     test('unsupported engine versions are rejected explicitly', () {
       for (final v in [0, 1, 2, engineVersion + 1, 99]) {
         final j = puzzleJson()..['version'] = v;
-        expect(() => Puzzle.fromJson(j),
-            throwsA(isA<UnsupportedEngineVersion>()
-                .having((e) => e.version, 'version', v)));
+        expect(
+          () => Puzzle.fromJson(j),
+          throwsA(
+            isA<UnsupportedEngineVersion>().having(
+              (e) => e.version,
+              'version',
+              v,
+            ),
+          ),
+        );
       }
       rejects((j) => j.remove('version'), 'missing version');
       rejects((j) => j['version'] = '3', 'string version');
@@ -185,12 +220,14 @@ void main() {
       rejects((j) => j['givens'] = replaceAt(g, 10, 'x'), 'bad char');
       rejects((j) => j['givens'] = g.replaceAll('.', '0'), '0 not canonical');
       rejects((j) => j['givens'] = g.substring(1), 'length');
-      rejects((j) => j['solution'] = replaceAt(s, 0, '.'), 'incomplete solution');
+      rejects(
+        (j) => j['solution'] = replaceAt(s, 0, '.'),
+        'incomplete solution',
+      );
       final swapped = s[4] + s.substring(1, 4) + s[0] + s.substring(5);
       rejects((j) => j['solution'] = swapped, 'invalid solution');
       final cell = easy.givens.indexWhere((v) => v != 0);
-      final contradict =
-          replaceAt(g, cell, '${easy.solution[cell] % 9 + 1}');
+      final contradict = replaceAt(g, cell, '${easy.solution[cell] % 9 + 1}');
       rejects((j) {
         j['givens'] = contradict;
         j['id'] = puzzleIdFor(parseGridStrict(contradict));
@@ -233,8 +270,9 @@ void main() {
       rejects((j) => j['hintsUsed'] = -1, 'negative hints');
       rejects((j) => j['elapsedMs'] = -1, 'negative elapsed');
       rejects(
-          (j) => j['elapsedMs'] = GameSession.maxElapsed.inMilliseconds + 1,
-          'elapsed too large');
+        (j) => j['elapsedMs'] = GameSession.maxElapsed.inMilliseconds + 1,
+        'elapsed too large',
+      );
       rejects((j) => j['mistakes'] = 3, 'limit reached but not failed');
       rejects((j) => j['mistakes'] = '1', 'counter type');
       rejects((j) => j.remove('hintsUsed'), 'missing counter');
@@ -243,20 +281,32 @@ void main() {
     test('inconsistent status and settings', () {
       rejects((j) => j['status'] = 'completed', 'completed on unsolved board');
       rejects((j) => j['status'] = 'failed', 'failed below the limit');
-      rejects((j) => (j['settings'] as Map<String, dynamic>)['mistakeLimit'] = 0, 'limit 0');
-      rejects((j) => (j['settings'] as Map<String, dynamic>)['mistakeLimit'] = -2, 'limit < 0');
-      rejects((j) => (j['settings'] as Map<String, dynamic>).remove('countMistakes'),
-          'missing setting');
+      rejects(
+        (j) => (j['settings'] as Map<String, dynamic>)['mistakeLimit'] = 0,
+        'limit 0',
+      );
+      rejects(
+        (j) => (j['settings'] as Map<String, dynamic>)['mistakeLimit'] = -2,
+        'limit < 0',
+      );
+      rejects(
+        (j) => (j['settings'] as Map<String, dynamic>).remove('countMistakes'),
+        'missing setting',
+      );
       rejects((j) => j['inputMode'] = 'pen', 'unknown input mode');
       rejects((j) => j['schema'] = 0, 'schema 0');
       rejects((j) => j.remove('schema'), 'missing schema');
     });
 
     test('corrupted board data is rejected, not normalized', () {
-      rejects((j) => j['values'] = (j['values'] as String).substring(1),
-          'short values');
-      rejects((j) => j['values'] = replaceAt(j['values'] as String, 0, 'z'),
-          'bad character');
+      rejects(
+        (j) => j['values'] = (j['values'] as String).substring(1),
+        'short values',
+      );
+      rejects(
+        (j) => j['values'] = replaceAt(j['values'] as String, 0, 'z'),
+        'bad character',
+      );
       rejects((j) {
         final n = List<Object?>.of(j['notes'] as List<dynamic>);
         n[0] = 0x200;
@@ -279,8 +329,11 @@ void main() {
       }, 'unknown command kind');
       rejects((j) {
         final u = (j['undo'] as List<dynamic>).cast<Map<String, dynamic>>();
-        final change = List<Object?>.of((u.last['c'] as List<dynamic>).first as List<dynamic>);
-        change[3] = (change[3]! as int) % 9 + 1; // after-value no longer matches
+        final change = List<Object?>.of(
+          (u.last['c'] as List<dynamic>).first as List<dynamic>,
+        );
+        change[3] =
+            (change[3]! as int) % 9 + 1; // after-value no longer matches
         (u.last['c'] as List<dynamic>)[0] = change;
       }, 'undo chain does not match the board');
       rejects((j) {
@@ -288,13 +341,7 @@ void main() {
           {
             'k': 'setValue',
             'c': [
-              [
-                easy.givens.lastIndexWhere((v) => v == 0),
-                5,
-                0,
-                6,
-                0,
-              ],
+              [easy.givens.lastIndexWhere((v) => v == 0), 5, 0, 6, 0],
             ],
             'sb': null,
             'sa': null,
@@ -320,7 +367,10 @@ void main() {
       final r = GameSession.fromJson(sessionJson(f));
       expect(r.status, GameStatus.failed);
       expect(r.mistakes, 3);
-      expect(r.enterValue(open[5], easy.solution[open[5]]), EntryResult.ignored);
+      expect(
+        r.enterValue(open[5], easy.solution[open[5]]),
+        EntryResult.ignored,
+      );
     });
 
     test('impossible terminal states are rejected', () {
@@ -352,7 +402,8 @@ void main() {
       rejects((j) {
         final u = (j['undo'] as List<dynamic>).cast<Map<String, dynamic>>();
         final change = List<Object?>.of(
-            (u.last['c'] as List<dynamic>).first as List<dynamic>);
+          (u.last['c'] as List<dynamic>).first as List<dynamic>,
+        );
         change[1] = easy.solution[change[0]! as int]; // before value
         change[2] = 1; // before notes on that value
         (u.last['c'] as List<dynamic>)[0] = change;
@@ -379,11 +430,16 @@ void main() {
           for (var k = 0; k < 5; k++) {
             final limit = Duration(milliseconds: ms);
             try {
-              Generator(timeLimit: limit).generate(seed: 900 + k, difficulty: d);
+              Generator(
+                timeLimit: limit,
+              ).generate(seed: 900 + k, difficulty: d);
             } on GenerationFailure catch (e) {
               expect(e.metrics.timedOut, isTrue);
-              expect(e.metrics.elapsed - limit, lessThan(bound),
-                  reason: '${d.name} ${ms}ms k=$k');
+              expect(
+                e.metrics.elapsed - limit,
+                lessThan(bound),
+                reason: '${d.name} ${ms}ms k=$k',
+              );
               timedOut++;
             }
           }
@@ -397,17 +453,21 @@ void main() {
       final solver = Solver()
         ..nodes = solverCancelPollInterval - 1
         ..cancel = () => true;
-      expect(() => solver.countSolutions(List<int>.filled(81, 0)),
-          throwsA(isA<OperationCancelled>()));
-      expect(() => grade(easy.givens, cancel: () => true),
-          throwsA(isA<OperationCancelled>()));
+      expect(
+        () => solver.countSolutions(List<int>.filled(81, 0)),
+        throwsA(isA<OperationCancelled>()),
+      );
+      expect(
+        () => grade(easy.givens, cancel: () => true),
+        throwsA(isA<OperationCancelled>()),
+      );
     });
 
     test('a generous limit never changes the result', () {
       for (final d in Difficulty.values) {
-        final a = Generator(timeLimit: const Duration(minutes: 5))
-            .generate(seed: 12, difficulty: d)
-            .puzzle;
+        final a = Generator(
+          timeLimit: const Duration(minutes: 5),
+        ).generate(seed: 12, difficulty: d).puzzle;
         final b = Generator().generate(seed: 12, difficulty: d).puzzle;
         expect(a.id, b.id);
       }
