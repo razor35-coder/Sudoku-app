@@ -1,0 +1,40 @@
+name: commit-android-project
+
+# One-shot: generates app/android with the pinned Flutter SDK and the CURRENT
+# app identity (unchanged), then commits it so icons, splash and signing
+# config can live in version control. Run manually.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.2"
+          channel: stable
+      - name: Generate Android host project (identity unchanged)
+        run: |
+          test ! -d android || { echo "android/ already committed"; exit 0; }
+          flutter create --platforms=android --org com.example --project-name sudoku_app .
+          sed -i -E 's/applicationId = "[^"]+"/applicationId = "com.example.sudoku"/' android/app/build.gradle.kts
+          sed -i -E 's/android:label="[^"]*"/android:label="Sudoku"/' android/app/src/main/AndroidManifest.xml
+          grep -n 'applicationId\|namespace' android/app/build.gradle.kts
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android
+          git status --short | head -50
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "chore: commit generated Android host project (identity unchanged)"
+          git push
