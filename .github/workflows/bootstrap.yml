@@ -1,0 +1,43 @@
+name: bootstrap-lockfiles
+
+# One-shot maintenance job: resolves dependencies with the pinned SDKs, applies
+# `dart format`, and commits pubspec.lock files plus formatting back to the
+# branch. Run manually (workflow_dispatch) when dependencies change.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.14.2"
+      - name: Engine lockfile + format
+        working-directory: packages/sudoku_core
+        run: |
+          dart pub get
+          dart format .
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.2"
+          channel: stable
+      - name: App lockfile + format
+        working-directory: app
+        run: |
+          flutter pub get
+          dart format lib test
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/sudoku_core/pubspec.lock app/pubspec.lock packages/sudoku_core app/lib app/test
+          git status --short
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "chore: commit pubspec.lock files and dart format output"
+          git push
